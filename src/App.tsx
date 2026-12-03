@@ -8,6 +8,8 @@ import { ShopTab } from './tabs/ShopTab';
 import { ScanTab } from './tabs/ScanTab';
 import { PackTab } from './tabs/PackTab';
 import { StatsTab } from './tabs/StatsTab';
+import { StylistTab } from './tabs/StylistTab';
+import { useStore } from './store';
 import { ConsentModal } from './components/ConsentModal';
 import { Toast } from './components/Toast';
 
@@ -24,6 +26,10 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(() =>
     window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
   );
+
+  useEffect(() => {
+    void useStore.getState().init();
+  }, []);
 
   useEffect(() => {
     window.history.replaceState(null, '', `#${tab}`);
@@ -51,8 +57,9 @@ export default function App() {
         <PhotoColumn />
         <section className="panel" aria-label={TABS.find((t) => t.id === tab)?.label}>
           {tab === 'locker' && <LockerTab />}
+          {tab === 'stylist' && <StylistTab onGoShop={() => setTab('shop')} />}
           {tab === 'shop' && <ShopTab onGoScan={() => setTab('scan')} />}
-          {tab === 'scan' && <ScanTab />}
+          {tab === 'scan' && <ScanTab onGoStylist={() => setTab('stylist')} />}
           {tab === 'pack' && <PackTab />}
           {tab === 'stats' && <StatsTab />}
         </section>

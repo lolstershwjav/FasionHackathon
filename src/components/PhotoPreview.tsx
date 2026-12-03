@@ -1,8 +1,9 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { Item, Slot } from '../types';
-import { useStore } from '../store';
+import { PHOTO_TTL_MS, useStore } from '../store';
 import { SIMULATED } from '../api/tryon';
 import { CameraIcon } from './icons';
+import { compressPhoto } from '../lib/imaging';
 
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
@@ -11,10 +12,12 @@ export function PhotoPreview() {
   const selection = useStore((s) => s.selection);
   const renderedUrl = useStore((s) => s.renderedUrl);
   const rendering = useStore((s) => s.rendering);
+  const renderStep = useStore((s) => s.renderStep);
   const userPhoto = useStore((s) => s.userPhoto);
   const setUserPhoto = useStore((s) => s.setUserPhoto);
   const showToast = useStore((s) => s.showToast);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [split, setSplit] = useState(100); // before/after slider: % of the render shown
 
   const get = (slot: Slot) => {
     const id = selection[slot];
@@ -32,19 +35,44 @@ export function PhotoPreview() {
       <input
         ref={fileRef}
         type="file"
-        accept="image/jpeg,image/png"
+        accept="image/*"
         hidden
-        onChange={(e) => {
+        onChange={async (e) => {
           const f = e.target.files?.[0];
           e.target.value = '';
           if (!f) return;
-          if (f.size > MAX_PHOTO_BYTES) return showToast('Photos must be under 4 MB');
-          setUserPhoto(f);
+          try {
+            // Any size in: resized to ~1600 px JPEG (Clothsy's limit is 4 MB).
+            const small = await compressPhoto(f, MAX_PHOTO_BYTES);
+            setUserPhoto(small);
+            if (small.size < f.size) showToast(`Photo optimized: ${(f.size / 1048576).toFixed(1)} MB → ${(small.size / 1048576).toFixed(1)} MB`);
+          } catch {
+            showToast("Couldn't read that photo. Try a JPEG or PNG.");
+          }
         }}
       />
 
       {realRender ? (
-        <img className="photo-img" src={renderedUrl!} alt="AI-generated try-on of the selected outfit" />
+        <>
+          {userPhoto && <img className="photo-img" src={userPhoto.url} alt="Your photo before the try-on" />}
+          <img
+            className="photo-img overlay"
+            src={renderedUrl!}
+            alt="AI-generated try-on of the selected outfit"
+            style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
+          />
+          {userPhoto && (
+            <input
+              className="compare-slider"
+              type="range"
+              min={0}
+              max={100}
+              value={split}
+              onChange={(e) => setSplit(Number(e.target.value))}
+              aria-label="Compare before and after"
+            />
+          )}
+        </>
       ) : userPhoto ? (
         <>
           <img className="photo-img" src={userPhoto.url} alt="Your photo" />
@@ -52,7 +80,11 @@ export function PhotoPreview() {
             {Object.values(layers)
               .filter((i): i is Item => !!i)
               .map((i) => (
-                <span key={i.id} style={{ background: i.color }} title={i.name} />
+                i.imageUrl ? (
+                  <img key={i.id} src={i.imageUrl} alt={i.name} title={i.name} />
+                ) : (
+                  <span key={i.id} style={{ background: i.color }} title={i.name} />
+                )
               ))}
           </div>
         </>
@@ -60,8 +92,13 @@ export function PhotoPreview() {
         <Figure {...layers} rendered={renderedUrl === SIMULATED} />
       )}
 
-      {rendering && <div className="render-overlay">Rendering…</div>}
+      {rendering && <div className="render-overlay">{renderStep ?? 'Rendering…'}</div>}
       {renderedUrl && <span className="ai-label">AI-generated try-on</span>}
+      {userPhoto && (
+        <span className="ttl-label" title="Your photo is never saved and auto-deletes">
+          🔒 Deletes in {Math.max(1, Math.ceil((PHOTO_TTL_MS - (Date.now() - userPhoto.addedAt)) / 3600e3))}h
+        </span>
+      )}
     </div>
   );
 }

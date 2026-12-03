@@ -1,7 +1,7 @@
 export type Slot = 'top' | 'bottom' | 'shoes' | 'bag' | 'hat';
 export type Category = 'top' | 'bottom' | 'hat' | 'acc'; // 'acc' contains shoes + bag
 export type Rarity = 0 | 1 | 2; // Everyday, Statement, Special
-export type Tab = 'locker' | 'shop' | 'scan' | 'pack' | 'stats';
+export type Tab = 'locker' | 'stylist' | 'shop' | 'scan' | 'pack' | 'stats';
 
 export interface Item {
   id: string;
@@ -12,6 +12,8 @@ export interface Item {
   pattern?: string;
   season?: string;
   style?: string;
+  colorName?: string;
+  warmth?: number; // 0 light .. 3 heavy
   rarity: Rarity;
   price?: number;
   store?: string;
@@ -51,4 +53,21 @@ export interface Destination {
   tempF: number;
   note: string;
   climate: Climate;
+}
+
+/** Learned from what the user saves, renders and taps. Counts, not probabilities. */
+export interface Preferences {
+  styles: Record<string, number>;
+  stores: Record<string, number>;
+  colors: Record<string, number>;
+  prices: number[]; // prices of shop items the user showed interest in (last 20)
+}
+
+export interface StylistLook {
+  reply: string;
+  outfitName: string;
+  selection: Selection;
+  shopPicks: { id: string; reason: string }[];
+  inspirationPieces: { description: string; matchedId: string | null }[];
+  source: 'ai' | 'rules';
 }

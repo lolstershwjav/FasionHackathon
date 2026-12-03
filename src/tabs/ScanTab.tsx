@@ -1,19 +1,28 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import type { Item, Slot } from '../types';
 import { useStore } from '../store';
-import { colorName, hexToHsl, rgbToHex } from '../lib/color';
+import { hexToHsl } from '../lib/color';
+import { digitize, type Digitized } from '../lib/imaging';
+import { aiTag } from '../api/server';
 import { CameraIcon } from '../components/icons';
 
-const STEPS = ['Cropped', 'Background removed', 'Auto-tagged'] as const;
+const STEPS = ['Resized', 'Background removed', 'Cropped', 'Auto-tagged'] as const;
 const SLOT_ORDER: Slot[] = ['top', 'bottom', 'shoes', 'hat', 'bag'];
 const SLOT_TAG: Record<Slot, string> = { top: 'Top', bottom: 'Bottom', shoes: 'Shoes', hat: 'Head wear', bag: 'Bag' };
+const STYLES = ['streetwear', 'minimal', 'classic', 'sporty', 'formal', 'boho'];
 
-interface Detected {
+interface Draft {
+  name: string;
   slot: Slot;
   color: string;
   colorName: string;
   pattern: string;
   season: string;
+  style: string;
+  warmth: number;
+  image?: string;
+  aiTagged: boolean;
+  notClothing?: boolean;
 }
 
 function seasonFor(hex: string): string {
@@ -24,97 +33,91 @@ function seasonFor(hex: string): string {
   return 'Spring';
 }
 
-/**
- * Prototype auto-tagging done in the browser: average the centre of the image
- * for colour, luminance spread for pattern, aspect ratio for category.
- * Replace with your real cropping / background-removal / tagging service.
- */
-async function analyze(file: File): Promise<Detected> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((res, rej) => {
-      const i = new Image();
-      i.onload = () => res(i);
-      i.onerror = rej;
-      i.src = url;
-    });
-    const size = 48;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = size;
-    const ctx = canvas.getContext('2d')!;
-    ctx.drawImage(img, 0, 0, size, size);
-    const { data } = ctx.getImageData(size / 4, size / 4, size / 2, size / 2);
-    let r = 0, g = 0, b = 0;
-    const lum: number[] = [];
-    for (let p = 0; p < data.length; p += 4) {
-      r += data[p]; g += data[p + 1]; b += data[p + 2];
-      lum.push(0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2]);
-    }
-    const n = data.length / 4;
-    const color = rgbToHex(r / n, g / n, b / n);
-    const mean = lum.reduce((a, v) => a + v, 0) / n;
-    const sd = Math.sqrt(lum.reduce((a, v) => a + (v - mean) ** 2, 0) / n);
-    const slot: Slot = img.height / img.width > 1.3 ? 'bottom' : 'top';
-    return { slot, color, colorName: colorName(color), pattern: sd > 38 ? 'Patterned' : 'Solid', season: seasonFor(color) };
-  } finally {
-    URL.revokeObjectURL(url); // original photo is discarded after the scan
-  }
+/** Fallback tagging when the AI tagger isn't configured: colour + shape heuristics. */
+function heuristicTags(d: Digitized): Draft {
+  const slot: Slot = d.aspect > 1.25 ? 'bottom' : d.aspect < 0.7 ? 'shoes' : 'top';
+  return {
+    name: `${d.colorName} ${SLOT_TAG[slot].toLowerCase()}`,
+    slot,
+    color: d.color,
+    colorName: d.colorName,
+    pattern: d.patterned ? 'Patterned' : 'Solid',
+    season: seasonFor(d.color),
+    style: 'minimal',
+    warmth: 1,
+    image: d.cutout,
+    aiTagged: false,
+  };
 }
 
-const SAMPLE: Detected = { slot: 'top', color: '#b5532c', colorName: 'Rust', pattern: 'Solid', season: 'Fall' };
+const SAMPLE: Draft = {
+  name: 'Rust knit', slot: 'top', color: '#b5532c', colorName: 'Rust', pattern: 'Textured',
+  season: 'Fall', style: 'classic', warmth: 2, aiTagged: false,
+};
 
-export function ScanTab() {
+export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
   const addItem = useStore((s) => s.addItem);
+  const aiOn = useStore((s) => s.status.ai);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [step, setStep] = useState(-1); // -1 idle, 0..3 progress
-  const [result, setResult] = useState<Detected | null>(null);
+  const [step, setStep] = useState(-1); // -1 idle, 0..4 progress
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [added, setAdded] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const [batch, setBatch] = useState<{ done: number; total: number } | null>(null);
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const scanOne = async (f: File): Promise<Draft> => {
+    const d = await digitize(f, setStep);
+    setStep(3);
+    let tags = heuristicTags(d);
+    if (aiOn) {
+      try {
+        const t = await aiTag(d.thumb);
+        tags = {
+          name: t.name, slot: t.slot, color: /^#[0-9a-f]{6}$/i.test(t.colorHex) ? t.colorHex : d.color,
+          colorName: t.colorName, pattern: t.pattern, season: t.season, style: t.style,
+          warmth: Math.max(0, Math.min(3, t.warmth)), image: d.cutout, aiTagged: true, notClothing: !t.isClothing,
+        };
+      } catch (e) {
+        console.warn('AI tagging failed, using heuristics', e);
+      }
+    }
+    setStep(4);
+    return tags;
+  };
 
-  const run = (detect: Promise<Detected>) => {
-    timers.current.forEach(clearTimeout);
-    setResult(null);
+  const toItem = (r: Draft): Item => ({
+    id: `scan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    name: r.name, slot: r.slot, color: r.color, colorName: r.colorName, pattern: r.pattern,
+    season: r.season, style: r.style, warmth: r.warmth, imageUrl: r.image,
+    rarity: 0, wears: 0, owned: true, addedAt: new Date().toISOString(),
+  });
+
+  const onFiles = async (files: FileList | null | undefined) => {
+    const list = Array.from(files ?? []).filter((f) => f.type.startsWith('image/'));
+    if (!list.length) return;
+    setDraft(null);
     setAdded(false);
-    setStep(0);
-    STEPS.forEach((_, i) => timers.current.push(setTimeout(() => setStep(i + 1), 450 * (i + 1))));
-    void detect
-      .then((d) => timers.current.push(setTimeout(() => setResult(d), 450 * STEPS.length)))
-      .catch(() => {
-        setStep(-1);
-        useStore.getState().showToast("Couldn't read that image. Try a JPEG or PNG.");
-      });
+    try {
+      if (list.length === 1) {
+        setDraft(await scanOne(list[0]));
+        return;
+      }
+      // Batch mode: digitize a whole pile, auto-add each one.
+      for (let i = 0; i < list.length; i++) {
+        setBatch({ done: i, total: list.length });
+        addItem(toItem(await scanOne(list[i])));
+      }
+      setBatch(null);
+      useStore.getState().showToast(`Added ${list.length} pieces to your Locker`);
+    } catch (e) {
+      console.error(e);
+      setStep(-1);
+      setBatch(null);
+      useStore.getState().showToast("Couldn't read that image. Try a JPEG or PNG.");
+    }
   };
 
-  const onFile = (f: File | undefined) => {
-    if (!f || !f.type.startsWith('image/')) return;
-    run(analyze(f));
-  };
-
-  const cycleSlot = () => {
-    if (!result || added) return;
-    setResult({ ...result, slot: SLOT_ORDER[(SLOT_ORDER.indexOf(result.slot) + 1) % SLOT_ORDER.length] });
-  };
-
-  const add = () => {
-    if (!result) return;
-    const item: Item = {
-      id: `scan-${Date.now()}`,
-      name: `${result.colorName} ${SLOT_TAG[result.slot].toLowerCase()}`,
-      slot: result.slot,
-      color: result.color,
-      pattern: result.pattern,
-      season: result.season,
-      rarity: 0,
-      wears: 0,
-      owned: true,
-      addedAt: new Date().toISOString(),
-    };
-    addItem(item);
-    setAdded(true);
-  };
+  const edit = (patch: Partial<Draft>) => draft && !added && setDraft({ ...draft, ...patch });
 
   return (
     <div className="view slide-from-right">
@@ -129,27 +132,32 @@ export function ScanTab() {
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);
-          onFile(e.dataTransfer.files[0]);
+          void onFiles(e.dataTransfer.files);
         }}
       >
         <CameraIcon size={40} />
-        <strong>Snap or upload a piece you own.</strong>
-        <span className="hint">Or snap an inspiration look to find matches in your closet.</span>
+        <strong>Snap or upload pieces you own.</strong>
+        <span className="hint">Lay it flat or hang it up. Select several photos to scan a whole pile.</span>
       </button>
       <input
         ref={fileRef}
         type="file"
         accept="image/*"
-        capture="environment"
+        multiple
         hidden
         onChange={(e) => {
-          onFile(e.target.files?.[0]);
+          void onFiles(e.target.files);
           e.target.value = '';
         }}
       />
-      <button className="link center" onClick={() => run(Promise.resolve(SAMPLE))}>
-        No photo handy? Try a sample
-      </button>
+      <div className="row-between">
+        <button className="link" onClick={() => (setAdded(false), setStep(4), setDraft(SAMPLE))}>
+          No photo handy? Try a sample
+        </button>
+        <button className="link" onClick={onGoStylist}>
+          Have an inspiration pic? Recreate it →
+        </button>
+      </div>
 
       {step >= 0 && (
         <div className="chip-row steps">
@@ -161,24 +169,47 @@ export function ScanTab() {
           ))}
         </div>
       )}
+      {step === 1 && <p className="hint">First scan downloads the background-removal model (one time, then cached).</p>}
+      {batch && (
+        <p className="hint">
+          Scanning {batch.done + 1} of {batch.total}…
+        </p>
+      )}
 
-      {result && (
+      {draft && (
         <div className="result-card pop">
-          <span className="swatch big" style={{ '--c': result.color } as CSSProperties} />
+          {draft.image ? (
+            <img className="cutout" src={draft.image} alt={draft.name} />
+          ) : (
+            <span className="swatch big" style={{ '--c': draft.color } as CSSProperties} />
+          )}
           <div className="result-body">
-            <strong>
-              {result.colorName} {SLOT_TAG[result.slot].toLowerCase()}
-            </strong>
+            <input className="name-input" value={draft.name} onChange={(e) => edit({ name: e.target.value })} aria-label="Name" />
+            {draft.notClothing && <span className="hint">⚠️ This doesn't look like clothing. Add it anyway?</span>}
             <div className="chip-row">
-              <button className="tag" onClick={cycleSlot} title="Wrong? Tap to change">
-                {SLOT_TAG[result.slot]}
+              <button className="tag" onClick={() => edit({ slot: SLOT_ORDER[(SLOT_ORDER.indexOf(draft.slot) + 1) % SLOT_ORDER.length] })} title="Wrong? Tap to change">
+                {SLOT_TAG[draft.slot]}
               </button>
-              <span className="tag">{result.colorName}</span>
-              <span className="tag">{result.pattern}</span>
-              <span className="tag">{result.season}</span>
+              <span className="tag">
+                <span className="color-dot" style={{ background: draft.color }} /> {draft.colorName}
+              </span>
+              <span className="tag">{draft.pattern}</span>
+              <span className="tag">{draft.season}</span>
+              <button className="tag" onClick={() => edit({ style: STYLES[(STYLES.indexOf(draft.style) + 1) % STYLES.length] })} title="Tap to change">
+                {draft.style}
+              </button>
             </div>
-            <span className="hint">🔒 Original photo deleted after scan.</span>
-            <button className="btn primary" disabled={added} onClick={add}>
+            <span className="hint">
+              {draft.aiTagged ? '✨ Tagged by AI. Tap a tag to fix it. ' : 'Tap a tag to fix it. '}🔒 Original photo discarded, only the cutout is kept on this device.
+            </span>
+            <button
+              className="btn primary"
+              disabled={added}
+              onClick={() => {
+                addItem(toItem(draft));
+                setAdded(true);
+              }}
+            >
               {added ? 'Added' : 'Add to closet'}
             </button>
           </div>
