@@ -1,18 +1,11 @@
 import { useMemo, useState } from 'react';
-import type { Item, Slot } from '../types';
+import type { Item } from '../types';
 import { PERSONALIZE_GOAL, STORES, STYLES } from '../data';
 import { useStore } from '../store';
 import { goesWithCount } from '../lib/color';
+import { SLOT_WORDS } from '../lib/slots';
 import { SearchIcon } from '../components/icons';
 import { ItemCard } from '../components/ItemCard';
-
-const SLOT_WORDS: Record<Slot, string[]> = {
-  top: ['shirt', 'tee', 'top', 'tshirt', 't-shirt'],
-  bottom: ['pants', 'jeans', 'trousers', 'bottoms', 'denim'],
-  shoes: ['shoes', 'sneakers', 'runners', 'boots'],
-  hat: ['hat', 'cap', 'beanie', 'head'],
-  bag: ['bag', 'tote', 'purse'],
-};
 
 function matches(item: Item, q: string) {
   const hay = `${item.name} ${item.store ?? ''} ${item.style ?? ''}`.toLowerCase();

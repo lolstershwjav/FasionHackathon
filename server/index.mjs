@@ -7,6 +7,7 @@
 // Check them against https://clothsyai.fabricvton.com/docs/api before using
 // real credits, and adjust the three CLOTHSY_* constants and mappers.
 import http from 'node:http';
+import { handleImportImage } from './importImage.mjs';
 
 const PORT = Number(process.env.PORT ?? 8787);
 const API_KEY = process.env.CLOTHSY_API_KEY;
@@ -45,6 +46,9 @@ async function upstream(path, init = {}) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
+
+    // 0. Add clothes from a web link (image URL or product page).
+    if (url.pathname === '/api/import-image') return handleImportImage(req, res);
 
     // 1. Upload the person photo once. The returned id lasts 24 hours.
     if (req.method === 'POST' && url.pathname === '/api/person-image') {

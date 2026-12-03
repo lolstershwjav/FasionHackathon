@@ -41,11 +41,23 @@ src/
   tabs/
     LockerTab.tsx         Home (tiles + Recommend) / Category (rail, grid, suggestions, Try this look) / Outfits
     ShopTab.tsx           search, Under $50, style, Filters panel, personalization bar
-    ScanTab.tsx           drop zone, Cropped / Background removed / Auto-tagged, in-browser colour tagging
+    ScanTab.tsx           drop zone, paste-a-link import, Cropped / Background removed / Auto-tagged
     PackTab.tsx           destination, days, bag, laundry, packing formula
     StatsTab.tsx          most worn + cost per wear, unworn 90 days, delete my photos
+  api/importImage.ts      add clothes from a web link (image URL or product page)
+  lib/slots.ts            slot keywords, used by Shop search and web-import tagging
 server/index.mjs          zero-dependency Node proxy that holds the Clothsy key
+server/importImage.mjs    GET /api/import-image: fetches a web image or a page's og:image, safely
 ```
+
+## Adding clothes from the internet
+
+On the Scan tab, paste a link into the box under the drop zone, or drag a photo onto the drop zone from a shop's website. Both kinds of link work:
+
+- a direct image link (right-click a photo, then "Copy image address")
+- a product page from most online shops (the page's main photo and title are used)
+
+The image is fetched by `/api/import-image`. `npm run dev` serves it, and so does `npm run server`. The item keeps a link to the original image rather than a copy, which also gives the Clothsy try-on the public HTTPS garment URL it needs. The route refuses non-web schemes and private, loopback and cloud-metadata addresses, and caps size (8 MB) and time (10 s). Put it behind sign-in before deploying publicly.
 
 ## Still stand-ins (spec §15)
 
