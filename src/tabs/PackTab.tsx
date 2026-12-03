@@ -1,13 +1,16 @@
-import { useState } from 'react';
-import type { BagSize, Climate, PackRequest, Slot } from '../types';
+import { useEffect, useMemo, useState } from 'react';
+import type { BagSize, Climate, Item, PackRequest, Slot } from '../types';
 import { BAG_CAPACITY, DESTINATIONS } from '../data';
 import { useStore } from '../store';
+import { goesWithCount, lightness } from '../lib/color';
+import { tripForecast, type TripForecast } from '../lib/weather';
+import { Swatch } from '../components/ItemCard';
 
-const DAYS = [3, 5, 7, 10];
+const DAYS = [3, 5, 7, 10, 14];
 const BAGS: BagSize[] = ['Backpack', 'Carry-on', 'Checked bag'];
 const LAYERS: Record<Climate, number> = { hot: 0, mild: 1, cold: 2 };
 
-/** Prototype packing formula from the spec. Replace with real logic. */
+/** How many of each piece to bring. */
 export function packList(req: PackRequest, climate: Climate) {
   const outfitsNeeded = req.laundry ? Math.ceil(req.days / 2) + 1 : req.days;
   const tops = Math.min(outfitsNeeded, BAG_CAPACITY[req.bag]);
@@ -16,25 +19,68 @@ export function packList(req: PackRequest, climate: Climate) {
     limited: tops < outfitsNeeded,
     rows: [
       { label: 'Tops', count: tops, slot: 'top' as Slot },
-      { label: 'Bottoms', count: Math.ceil(tops / 2), slot: 'bottom' as Slot },
-      { label: 'Shoes', count: 2, slot: 'shoes' as Slot },
-      { label: 'Layers', count: LAYERS[climate], slot: null },
-      { label: 'Accessories', count: 2, slot: 'bag' as Slot },
+      { label: 'Bottoms', count: Math.max(1, Math.ceil(tops / 2.5)), slot: 'bottom' as Slot },
+      { label: 'Shoes', count: req.bag === 'Backpack' ? 1 : 2, slot: 'shoes' as Slot },
+      { label: 'Head wear', count: climate === 'cold' ? 1 : climate === 'hot' ? 1 : 0, slot: 'hat' as Slot },
+      { label: 'Bags', count: 1, slot: 'bag' as Slot },
     ],
+    layers: LAYERS[climate],
   };
+}
+
+/**
+ * Pick real pieces: most versatile first (pairs with the most other things you pack),
+ * weighted to the destination's climate (warmth, light vs dark colours).
+ */
+function choose(items: Item[], slot: Slot, count: number, climate: Climate, rainy: boolean): Item[] {
+  const pool = items.filter((i) => i.owned && i.slot === slot);
+  const warmthTarget = climate === 'cold' ? 2.5 : climate === 'hot' ? 0 : 1;
+  const score = (i: Item) =>
+    goesWithCount(i, items.filter((x) => x.owned)) * 0.3 +
+    (i.warmth !== undefined ? 2 - Math.abs(i.warmth - warmthTarget) : 0) +
+    (climate === 'hot' ? lightness(i.color) : rainy ? 1 - lightness(i.color) : 0) -
+    i.rarity * 0.4 +
+    i.wears / 50;
+  return pool.sort((a, b) => score(b) - score(a)).slice(0, count);
 }
 
 export function PackTab() {
   const items = useStore((s) => s.items);
   const [req, setReq] = useState<PackRequest>({ destination: 'Miami', days: 5, bag: 'Carry-on', laundry: false });
-  const dest = DESTINATIONS.find((d) => d.name === req.destination)!;
-  const plan = packList(req, dest.climate);
-  const owned = (slot: Slot | null) =>
-    slot === 'bag'
-      ? items.filter((i) => i.owned && (i.slot === 'bag' || i.slot === 'hat')).length
-      : slot
-        ? items.filter((i) => i.owned && i.slot === slot).length
-        : null;
+  const [city, setCity] = useState('Miami');
+  const [trip, setTrip] = useState<TripForecast | null>(null);
+  const [looking, setLooking] = useState(false);
+
+  // Live forecast for any city (Open-Meteo); falls back to the stand-in list.
+  useEffect(() => {
+    let off = false;
+    setLooking(true);
+    const t = setTimeout(async () => {
+      const f = await tripForecast(req.destination, req.days);
+      if (!off) {
+        setTrip(f);
+        setLooking(false);
+      }
+    }, 400);
+    return () => {
+      off = true;
+      clearTimeout(t);
+    };
+  }, [req.destination, req.days]);
+
+  const fallback = DESTINATIONS.find((d) => d.name.toLowerCase() === req.destination.toLowerCase()) ?? DESTINATIONS[2];
+  const climate = trip?.climate ?? fallback.climate;
+  const rainy = (trip?.rainyDays ?? 0) > 0 || /rain|drizzle/.test(fallback.note);
+  const plan = packList(req, climate);
+
+  const picks = useMemo(
+    () => plan.rows.map((r) => ({ ...r, items: r.count ? choose(items, r.slot, r.count, climate, rainy) : [] })),
+    [items, plan.rows.map((r) => r.count).join(), climate, rainy], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const outfitCount = useMemo(() => {
+    const [t, b, s] = [picks[0].items, picks[1].items, picks[2].items];
+    return t.length * b.length * Math.max(1, s.length);
+  }, [picks]);
 
   return (
     <div className="view slide-from-right">
@@ -43,11 +89,20 @@ export function PackTab() {
       <div className="pack-form">
         <label>
           <span className="eyebrow">Destination</span>
-          <select value={req.destination} onChange={(e) => setReq({ ...req, destination: e.target.value })}>
+          <input
+            className="text-input"
+            list="dest-list"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            onBlur={() => city.trim() && setReq({ ...req, destination: city.trim() })}
+            onKeyDown={(e) => e.key === 'Enter' && city.trim() && setReq({ ...req, destination: city.trim() })}
+            placeholder="Any city"
+          />
+          <datalist id="dest-list">
             {DESTINATIONS.map((d) => (
-              <option key={d.name}>{d.name}</option>
+              <option key={d.name} value={d.name} />
             ))}
-          </select>
+          </datalist>
         </label>
 
         <div>
@@ -80,29 +135,44 @@ export function PackTab() {
       </div>
 
       <p className="forecast">
-        <strong>{dest.name}:</strong> {dest.tempF}°F and {dest.note}.
-        {plan.limited && (
+        {looking ? (
+          'Checking the forecast…'
+        ) : trip ? (
           <>
-            {' '}
-            Your {req.bag.toLowerCase()} fits {BAG_CAPACITY[req.bag]} tops, so plan on repeat wears.
+            <strong>{trip.name}:</strong> highs around {trip.highF}°F, lows {trip.lowF}°F, {trip.note}.
+          </>
+        ) : (
+          <>
+            <strong>{fallback.name}:</strong> {fallback.tempF}°F and {fallback.note}.
           </>
         )}
+        {' '}
+        {plan.outfitsNeeded} outfits needed{req.laundry ? ' (with a wash mid-trip)' : ''}.
+        {plan.limited && <> Your {req.bag.toLowerCase()} fits {BAG_CAPACITY[req.bag]} tops, so plan on repeat wears.</>}
+        {plan.layers > 0 && <> Bring {plan.layers} warm layer{plan.layers > 1 ? 's' : ''}.</>}
+        {rainy && <> Pack a rain jacket.</>}
       </p>
 
       <ul className="pack-list">
-        {plan.rows.map((r) => {
-          const have = owned(r.slot);
-          return (
-            <li key={r.label}>
+        {picks
+          .filter((r) => r.count > 0)
+          .map((r) => (
+            <li key={r.label} className="pack-row">
               <span>{r.label}</span>
               <span className="pack-count">{r.count}</span>
-              <span className="hint">
-                from your closet{have !== null && have < r.count ? ` (you own ${have})` : ''}
+              <span className="pack-items">
+                {r.items.map((i) => (
+                  <span key={i.id} className="look-item">
+                    <Swatch item={i} size="sm" />
+                    {i.name}
+                  </span>
+                ))}
+                {r.items.length < r.count && <span className="hint">you own {r.items.length}, consider borrowing or buying</span>}
               </span>
             </li>
-          );
-        })}
+          ))}
       </ul>
+      <p className="hint">These pieces mix into about {outfitCount} different outfits.</p>
     </div>
   );
 }

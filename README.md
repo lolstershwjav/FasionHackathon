@@ -4,25 +4,31 @@ A React + TypeScript build of the FitLocker UI spec: a game-locker style virtual
 
 ## Run it
 
-Needs Node.js 18+.
+Needs Node.js 20.12+.
 
 ```
 npm install
-npm run dev          # http://localhost:5173
+cp .env.example .env.local   # add CLOTHSY_API_KEY and ANTHROPIC_API_KEY (both optional)
+npm start                    # API server on :8787 + app on http://localhost:5173
 ```
 
-Try-on renders are **simulated** by default, so no credits are spent. To use the real API:
+- **No keys:** everything works with simulated try-ons and built-in (rule-based) styling and tagging.
+- **CLOTHSY_API_KEY:** real try-ons switch on automatically. A look renders by chaining: the top on your photo, then the bottom on that result (1 credit per step). Steps are cached for 23 h, so re-rendering is free. Set `VITE_TRYON_MOCK=true` to force simulation while building UI.
+- **ANTHROPIC_API_KEY:** Claude tags scanned clothes and powers the Stylist (outfits, inspiration-photo recreation, shop picks).
 
-```
-# .env.local
-VITE_TRYON_MOCK=false
-```
+Keys are read only by `server/`; the browser never sees them.
 
-```
-CLOTHSY_API_KEY=your-key npm run server   # proxy on :8787; Vite forwards /api to it
-```
+## How it works
 
-Before spending credits, check the upstream paths and field names at the top of `server/index.mjs` against https://clothsyai.fabricvton.com/docs/api. They are placeholders.
+**Digitizing clothes (Scan tab).** Photo → downscaled → background removed in the browser (`@imgly/background-removal`, model downloads once) → cropped to the garment → Claude vision tags name, category, colour, pattern, season, style and warmth (fallback: colour and shape heuristics) → saved to the Locker as a transparent cutout on this device (IndexedDB). For try-on, the cutout is flattened onto white and uploaded to Clothsy's free image upload, so scanned clothes can be tried on. Several photos at once = batch scan.
+
+**AI stylist (Stylist tab).** Claude gets the closet, the shop, live weather and learned preferences, and returns structured JSON: real item IDs for each slot, a short explanation, up to 3 shop picks, and (for inspiration photos) each piece matched to your closet. The server rejects any ID that doesn't exist. 10 free sessions a day, then a demo pay-per-suggestion unlock.
+
+**Learned preferences.** Tapping, saving and rendering items builds style, store, colour and price affinities. The Shop ranks by closet fit + taste + price fit, and the "Biggest closet gap" card picks the purchase that unlocks the most new outfits per dollar.
+
+**Other features.** Quick-swap carousel, colour-aware Shuffle, before/after try-on slider, live weather (Open-Meteo) for Recommend and Pack, packing from your real clothes for any city's forecast, wear logging and cost-per-wear stats, try-on photo kept in memory only and auto-deleted after 24 h.
+
+**Licence note.** `@imgly/background-removal` is AGPL-3.0. Keep this repo open source under a compatible licence, or swap it out.
 
 ## Layout
 
@@ -46,8 +52,13 @@ src/
     StatsTab.tsx          most worn + cost per wear, unworn 90 days, delete my photos
   api/importImage.ts      add clothes from a web link (image URL or product page)
   lib/slots.ts            slot keywords, used by Shop search and web-import tagging
-server/index.mjs          zero-dependency Node proxy that holds the Clothsy key
+server/index.mjs          Node proxy that holds the keys (Clothsy try-on + routes)
+server/ai.mjs             Claude: garment tagging + stylist (structured outputs)
 server/importImage.mjs    GET /api/import-image: fetches a web image or a page's og:image, safely
+src/lib/imaging.ts        background removal, crop, cutouts, upload prep
+src/lib/recs.ts           shop ranking, closet-gap score, offline stylist
+src/lib/weather.ts        Open-Meteo live weather + trip forecasts
+src/tabs/StylistTab.tsx   AI stylist + inspiration recreate
 ```
 
 ## Adding clothes from the internet
@@ -57,14 +68,11 @@ On the Scan tab, paste a link into the box under the drop zone, or drag a photo 
 - a direct image link (right-click a photo, then "Copy image address")
 - a product page from most online shops (the page's main photo and title are used)
 
-The image is fetched by `/api/import-image`. `npm run dev` serves it, and so does `npm run server`. The item keeps a link to the original image rather than a copy, which also gives the Clothsy try-on the public HTTPS garment URL it needs. The route refuses non-web schemes and private, loopback and cloud-metadata addresses, and caps size (8 MB) and time (10 s). Put it behind sign-in before deploying publicly.
+The image is fetched by `/api/import-image` (served by both `npm run dev` and `npm run server`), then goes through the same pipeline as a photo: background removal, crop, and AI tagging (the page title is used as a hint when AI is off). The route refuses non-web schemes and private, loopback and cloud-metadata addresses, and caps size (8 MB) and time (10 s). Put it behind sign-in before deploying publicly.
 
-## Still stand-ins (spec §15)
+## Still stand-ins
 
-- Paper-doll figure instead of a photo (users can upload their own via the camera button).
-- Colour swatches instead of garment cutouts. Set `imageUrl` on items to show real images; the real try-on needs a public HTTPS `imageUrl`.
-- Hard-coded weather, shop items and wear stats.
-- Recommend uses a simple light/dark scoring rule.
-- Real try-on renders only the shirt. How to chain pants and shoes is still an open question (spec §16).
-- A wear is logged when an outfit is saved.
-- Everything is in memory, so a reload resets it.
+- The shop catalogue is seed data without product photos. Use "+ Try on any product link" in Shop to try real products.
+- Seed closet items are colour swatches until you scan your own.
+- Shoes, hats and bags show in the instant preview but aren't sent to Clothsy (top + bottom only).
+- Pay-per-suggestion checkout is a demo (no payment).

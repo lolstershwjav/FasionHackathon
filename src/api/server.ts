@@ -1,0 +1,67 @@
+/** Browser client for our own backend's non-try-on routes (status + AI). */
+import type { Item, Preferences, Selection, StylistLook, Weather } from '../types';
+
+export interface ServerStatus {
+  online: boolean;
+  tryon: boolean; // CLOTHSY_API_KEY configured
+  ai: boolean; // ANTHROPIC_API_KEY configured
+}
+
+export async function fetchStatus(): Promise<ServerStatus> {
+  try {
+    const r = await fetch('/api/status');
+    if (!r.ok) throw new Error();
+    const j = await r.json();
+    return { online: true, tryon: !!j.tryon, ai: !!j.ai };
+  } catch {
+    return { online: false, tryon: false, ai: false };
+  }
+}
+
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j?.error?.message ?? j?.error?.code ?? `HTTP ${r.status}`);
+  return j as T;
+}
+
+export interface GarmentTags {
+  isClothing: boolean;
+  name: string;
+  slot: Item['slot'];
+  colorHex: string;
+  colorName: string;
+  pattern: string;
+  season: string;
+  style: string;
+  warmth: number;
+}
+
+export const aiTag = (image: string) => post<GarmentTags>('/api/ai/tag', { image });
+
+const DAY = 864e5;
+const forAi = (i: Item) => ({
+  ...i,
+  imageUrl: undefined, // never ship images in the closet list
+  daysSinceWorn: i.lastWorn ? Math.round((Date.now() - new Date(i.lastWorn).getTime()) / DAY) : null,
+});
+
+export async function aiStyle(args: {
+  prompt: string;
+  image?: string;
+  items: Item[];
+  weather: Weather;
+  preferences: Preferences;
+  budget?: number;
+}): Promise<StylistLook> {
+  const out = await post<Omit<StylistLook, 'source'> & { selection: Selection }>('/api/ai/style', {
+    prompt: args.prompt,
+    image: args.image,
+    closet: args.items.filter((i) => i.owned).map(forAi),
+    shop: args.items.filter((i) => !i.owned).map(forAi),
+    weather: args.weather,
+    preferences: args.preferences,
+    budget: args.budget,
+  });
+  return { ...out, source: 'ai' };
+}
