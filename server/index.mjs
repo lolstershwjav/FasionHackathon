@@ -11,6 +11,7 @@
 //   errors                  -> { error: "...", code: "UPPER_SNAKE" }
 import http from 'node:http';
 import { existsSync } from 'node:fs';
+import { handleImportImage } from './importImage.mjs';
 
 // Keys live in .env.local (gitignored) or the shell environment.
 for (const f of ['.env.local', '.env']) if (existsSync(f)) process.loadEnvFile(f);
@@ -59,6 +60,9 @@ async function upstream(path, init = {}) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
+
+    // Add clothes from a web link (image URL or product page).
+    if (url.pathname === '/api/import-image') return handleImportImage(req, res);
 
     // 0. Which features are configured. The browser uses this to pick real vs fallback paths.
     if (req.method === 'GET' && url.pathname === '/api/status') {

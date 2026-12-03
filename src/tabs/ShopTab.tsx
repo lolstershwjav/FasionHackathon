@@ -4,16 +4,9 @@ import { PERSONALIZE_GOAL, STORES, STYLES } from '../data';
 import { useStore } from '../store';
 import { outfitsUnlocked, shopScore } from '../lib/recs';
 import { colorName } from '../lib/color';
+import { SLOT_WORDS } from '../lib/slots';
 import { SearchIcon } from '../components/icons';
 import { ItemCard, Swatch } from '../components/ItemCard';
-
-const SLOT_WORDS: Record<Slot, string[]> = {
-  top: ['shirt', 'tee', 'top', 'tshirt', 't-shirt'],
-  bottom: ['pants', 'jeans', 'trousers', 'bottoms', 'denim'],
-  shoes: ['shoes', 'sneakers', 'runners', 'boots'],
-  hat: ['hat', 'cap', 'beanie', 'head'],
-  bag: ['bag', 'tote', 'purse'],
-};
 
 function matches(item: Item, q: string) {
   const hay = `${item.name} ${item.store ?? ''} ${item.style ?? ''}`.toLowerCase();

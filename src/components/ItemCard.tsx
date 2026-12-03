@@ -12,7 +12,17 @@ interface Props {
 }
 
 export function Swatch({ item, size }: { item: Item; size?: 'sm' }) {
-  if (item.imageUrl) return <img className={`swatch ${size ?? ''}`} src={item.imageUrl} alt="" />;
+  if (item.imageUrl)
+    return (
+      <img
+        className={`swatch photo ${size ?? ''}`}
+        src={item.imageUrl}
+        alt=""
+        loading="lazy"
+        referrerPolicy="no-referrer" // many shops block hotlinks that send a referrer
+        style={{ '--c': item.color } as CSSProperties}
+      />
+    );
   return (
     <span
       className={`swatch ${size ?? ''} ${item.pattern === 'Striped' ? 'striped' : ''}`}

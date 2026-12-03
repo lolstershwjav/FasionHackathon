@@ -1,9 +1,11 @@
-import { useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import type { Item, Slot } from '../types';
 import { useStore } from '../store';
 import { hexToHsl } from '../lib/color';
 import { digitize, type Digitized } from '../lib/imaging';
 import { aiTag } from '../api/server';
+import { importFromLink, linkFromDrop } from '../api/importImage';
+import { slotFromText } from '../lib/slots';
 import { CameraIcon } from '../components/icons';
 
 const STEPS = ['Resized', 'Background removed', 'Cropped', 'Auto-tagged'] as const;
@@ -50,6 +52,13 @@ function heuristicTags(d: Digitized): Draft {
   };
 }
 
+/** "Wide-Leg Jeans in Indigo | Thread & Co" -> "Wide-Leg Jeans in Indigo" */
+function cleanTitle(title: string): string | undefined {
+  const first = title.split(/\s[|–—·]\s|\s-\s/)[0]?.replace(/\s+/g, ' ').trim() ?? '';
+  if (first.length < 3 || /^(img|image|photo|dsc|untitled)[\s\d_-]*$/i.test(first) || /^[\d\s_-]+$/.test(first)) return undefined;
+  return first.length > 40 ? `${first.slice(0, 38).trimEnd()}…` : first;
+}
+
 const SAMPLE: Draft = {
   name: 'Rust knit', slot: 'top', color: '#b5532c', colorName: 'Rust', pattern: 'Textured',
   season: 'Fall', style: 'classic', warmth: 2, aiTagged: false,
@@ -64,11 +73,18 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
   const [added, setAdded] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [batch, setBatch] = useState<{ done: number; total: number } | null>(null);
+  const [link, setLink] = useState('');
+  const [importing, setImporting] = useState(false);
 
-  const scanOne = async (f: File): Promise<Draft> => {
+  const scanOne = async (f: Blob, title?: string): Promise<Draft> => {
     const d = await digitize(f, setStep);
     setStep(3);
     let tags = heuristicTags(d);
+    if (title) {
+      // Web import without AI: the product page title is a better name/category hint.
+      const name = cleanTitle(title);
+      tags = { ...tags, slot: slotFromText(title) ?? tags.slot, name: name ?? tags.name };
+    }
     if (aiOn) {
       try {
         const t = await aiTag(d.thumb);
@@ -117,6 +133,24 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
     }
   };
 
+  // Add clothes from the internet: image link or product page (via /api/import-image).
+  const onLink = async (raw: string) => {
+    if (!raw.trim() || importing) return;
+    setImporting(true);
+    setDraft(null);
+    setAdded(false);
+    try {
+      const { blob, title } = await importFromLink(raw);
+      setDraft(await scanOne(blob, title));
+      setLink('');
+    } catch (e) {
+      setStep(-1);
+      useStore.getState().showToast(e instanceof Error && e.message ? e.message : "Couldn't import that link.");
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const edit = (patch: Partial<Draft>) => draft && !added && setDraft({ ...draft, ...patch });
 
   return (
@@ -132,12 +166,14 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);
-          void onFiles(e.dataTransfer.files);
+          if (Array.from(e.dataTransfer.files).some((f) => f.type.startsWith('image/'))) return void onFiles(e.dataTransfer.files);
+          const dropped = linkFromDrop(e.dataTransfer);
+          if (dropped) void onLink(dropped);
         }}
       >
         <CameraIcon size={40} />
         <strong>Snap or upload pieces you own.</strong>
-        <span className="hint">Lay it flat or hang it up. Select several photos to scan a whole pile.</span>
+        <span className="hint">Lay it flat or hang it up. Select several photos to scan a whole pile, or drag a photo in from a shop's site.</span>
       </button>
       <input
         ref={fileRef}
@@ -150,6 +186,40 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
           e.target.value = '';
         }}
       />
+      <form
+        className="link-import"
+        noValidate // accept "shop.com/x" too; normalizeLink adds https://
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault();
+          void onLink(link);
+        }}
+      >
+        <label className="search">
+          <span className="link-icon" aria-hidden>
+            🔗
+          </span>
+          <input
+            type="url"
+            inputMode="url"
+            placeholder="Paste an image or product link"
+            aria-label="Image or product page link"
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            onPaste={(e) => {
+              const pasted = e.clipboardData.getData('text');
+              if (pasted && !link) {
+                e.preventDefault();
+                setLink(pasted.trim());
+                void onLink(pasted);
+              }
+            }}
+          />
+        </label>
+        <button className="btn" type="submit" disabled={!link.trim() || importing}>
+          {importing ? 'Importing…' : 'Import'}
+        </button>
+      </form>
+
       <div className="row-between">
         <button className="link" onClick={() => (setAdded(false), setStep(4), setDraft(SAMPLE))}>
           No photo handy? Try a sample

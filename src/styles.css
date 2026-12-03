@@ -238,6 +238,8 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 }
 .swatch.sm { width: 32px; height: 32px; flex: none; }
 .swatch.big { width: 96px; height: 96px; flex: none; border-radius: 16px; }
+/* Real photos (web imports): show the whole garment on a light backdrop. */
+.swatch.photo { object-fit: contain; background: #fff; background-image: none; padding: 2px; }
 
 .suggest { display: flex; flex-direction: column; gap: 8px; }
 .suggest-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -277,6 +279,11 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 }
 .dropzone:hover, .dropzone.dragging { border-color: var(--accent); background: var(--accent-soft); }
 .dropzone svg { color: var(--accent); }
+.link-import { display: flex; gap: 8px; }
+.link-import .search { flex: 1; min-width: 0; }
+.link-import .btn { flex: none; }
+.link-icon { font-size: 16px; }
+.center-text { text-align: center; }
 .step-tag {
   padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800;
   background: var(--surface-2); color: var(--muted); transition: background 0.2s, color 0.2s;
@@ -290,6 +297,7 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .tag {
   padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;
   background: var(--surface); border: 1px solid var(--border);
+  display: inline-flex; align-items: center; gap: 5px;
 }
 button.tag { min-height: 28px; }
 .pop { animation: pop 0.35s var(--bounce); }
