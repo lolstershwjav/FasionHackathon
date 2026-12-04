@@ -3,11 +3,12 @@ import type { BagSize, Category, Destination, Item, Outfit, Rarity, Selection, S
 
 export const TABS: { id: Tab; label: string }[] = [
   { id: 'locker', label: 'Locker' },
+  { id: 'scan', label: 'Scan' },
   { id: 'stylist', label: 'Stylist' },
   { id: 'shop', label: 'Shop' },
-  { id: 'scan', label: 'Scan' },
+  { id: 'profile', label: 'Profile' },
   { id: 'pack', label: 'Pack' },
-  { id: 'stats', label: 'Stats' },
+  { id: 'stats', label: 'Statistics' },
 ];
 
 export const RARITY_LABEL = ['Everyday', 'Statement', 'Special'] as const;

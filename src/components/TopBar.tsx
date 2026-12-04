@@ -16,13 +16,12 @@ export function TopBar({ tab, onTab, theme, onToggleTheme }: Props) {
         <span className="logo-mark">F</span>
         <span className="logo-text">FitLocker</span>
       </div>
-      <nav className="tabs" role="tablist">
-        {TABS.map((t) => (
+      <nav className="tabs" aria-label="Main navigation">
+        {TABS.slice(0, 5).map((t) => (
           <button
             key={t.id}
-            role="tab"
-            aria-selected={tab === t.id}
-            className={`tab ${tab === t.id ? 'active' : ''}`}
+            aria-current={tab === t.id || (t.id === 'profile' && ['pack', 'stats'].includes(tab)) ? 'page' : undefined}
+            className={`tab ${tab === t.id || (t.id === 'profile' && ['pack', 'stats'].includes(tab)) ? 'active' : ''}`}
             onClick={() => onTab(t.id)}
           >
             {t.label}

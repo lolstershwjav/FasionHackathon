@@ -1,4 +1,5 @@
 import { useStore } from '../store';
+import { LookComparisons } from './LookComparisons';
 import { PhotoPreview } from './PhotoPreview';
 import { SaveIcon, ShuffleIcon, SunIcon, UmbrellaIcon } from './icons';
 
@@ -7,12 +8,26 @@ export function PhotoColumn() {
   const shuffle = useStore((s) => s.shuffle);
   const saveOutfit = useStore((s) => s.saveOutfit);
   const logWear = useStore((s) => s.logWear);
+  const rendering = useStore((s) => s.rendering);
+  const renderStep = useStore((s) => s.renderStep);
+  const renderError = useStore((s) => s.renderError);
+  const renderLook = useStore((s) => s.renderLook);
+  const result = useStore((s) => s.result);
   const status = useStore((s) => s.status);
 
   return (
     <aside className="photo-col">
       <PhotoPreview />
       <div className="photo-side">
+        <button className="btn primary" disabled={rendering} onClick={() => void renderLook()}>
+          {rendering ? 'Rendering…' : status.tryon ? 'Generate try-on' : 'Simulate try-on'}
+        </button>
+        {status.tryon && <button className="link" disabled={rendering} onClick={() => void renderLook(true)}>Use demo preview</button>}
+        <span className="hint" role="status">{renderStep ?? (result?.applied.length
+          ? `Processed by Clothsy: ${result.applied.join(', ')}`
+          : status.tryon ? 'One credit per new top or bottom. Shoes, hats and bags appear in the outfit preview.' : 'Demo mode uses a simulated preview.')}</span>
+        {renderError && <p role="alert" className="hint">{renderError}</p>}
+        <LookComparisons />
         <div className="weather-chip" title="Today's weather">
           {weather.condition === 'rain' || weather.condition === 'snow' ? <UmbrellaIcon size={16} /> : <SunIcon size={16} />}
           <span>

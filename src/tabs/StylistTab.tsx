@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { Item, StylistLook } from '../types';
-import { FREE_STYLES_PER_DAY, useStore } from '../store';
+import { useStore } from '../store';
 import { aiStyle } from '../api/server';
 import { ruleStylist } from '../lib/recs';
 import { fileToJpegDataUrl } from '../lib/imaging';
@@ -30,10 +30,6 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
   const applyLook = useStore((s) => s.applyLook);
   const saveOutfit = useStore((s) => s.saveOutfit);
   const renderLook = useStore((s) => s.renderLook);
-  const useStyleCredit = useStore((s) => s.useStyleCredit);
-  const unlockStyles = useStore((s) => s.unlockStyles);
-  const creditsLeft = useStore((s) => s.styleCreditsLeft());
-
   const [prompt, setPrompt] = useState('');
   const [inspo, setInspo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,7 +38,6 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
 
   const ask = async (text: string) => {
     if (busy || (!text.trim() && !inspo)) return;
-    if (!useStyleCredit()) return;
     const turn: Turn = { prompt: text.trim() || 'Recreate this look with what I own', inspo: inspo ?? undefined };
     setTurns((t) => [turn, ...t]);
     setPrompt('');
@@ -95,7 +90,7 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
           placeholder={inspo ? 'Recreate this with what I own…' : 'Style me for…'}
           aria-label="Ask the stylist"
         />
-        <button className="btn primary" disabled={busy || creditsLeft <= 0 || (!prompt.trim() && !inspo)}>
+        <button className="btn primary" disabled={busy || (!prompt.trim() && !inspo)}>
           <SparkleIcon size={18} /> {busy ? 'Styling…' : 'Style me'}
         </button>
         <input
@@ -117,21 +112,6 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
             {q}
           </button>
         ))}
-      </div>
-
-      <div className="credits">
-        {creditsLeft > 0 ? (
-          <span className="hint">
-            {creditsLeft} of {FREE_STYLES_PER_DAY} free styling sessions left today
-          </span>
-        ) : (
-          <>
-            <span className="hint">You've used today's free styling sessions.</span>
-            <button className="btn" onClick={unlockStyles}>
-              Unlock 10 more · $0.99 (demo)
-            </button>
-          </>
-        )}
       </div>
 
       {turns.map((t, idx) => (

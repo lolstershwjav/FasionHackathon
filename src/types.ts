@@ -1,7 +1,7 @@
 export type Slot = 'top' | 'bottom' | 'shoes' | 'bag' | 'hat';
 export type Category = 'top' | 'bottom' | 'hat' | 'acc'; // 'acc' contains shoes + bag
 export type Rarity = 0 | 1 | 2; // Everyday, Statement, Special
-export type Tab = 'locker' | 'stylist' | 'shop' | 'scan' | 'pack' | 'stats';
+export type Tab = 'locker' | 'stylist' | 'shop' | 'scan' | 'pack' | 'stats' | 'profile';
 
 export interface Item {
   id: string;
@@ -20,6 +20,8 @@ export interface Item {
   wears: number;
   lastWorn?: string; // ISO date
   addedAt?: string; // ISO date; missing = owned for a long time
+  imageHash?: string;
+  perceptualHash?: string;
   owned: boolean; // true = in closet, false = shop item
 }
 

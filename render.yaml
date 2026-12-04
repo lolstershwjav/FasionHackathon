@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: fitlocker-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: CLOTHSY_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://lolstershwjav.github.io
+      - key: CLOTHSY_DAILY_CREDIT_LIMIT
+        value: "24"

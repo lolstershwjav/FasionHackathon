@@ -2,13 +2,26 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { del, get as idbGet, set as idbSet } from 'idb-keyval';
 import type { Item, Outfit, Preferences, Selection, Slot, StylistLook, Weather } from './types';
-import { DEFAULT_SELECTION, OPTIONAL_SLOTS, REQUIRED_SLOTS, SEED_ITEMS, SEED_OUTFITS, WEATHER } from './data';
+import { DEFAULT_SELECTION, OPTIONAL_SLOTS, SEED_ITEMS, SEED_OUTFITS, WEATHER } from './data';
 import { colorName, goesWith, lightness } from './lib/color';
-import { friendlyError, requestTryOn, setLiveTryOn } from './api/tryon';
+import { clearTryOnCache, friendlyError, requestTryOn, setLiveTryOn, USE_MOCK } from './api/tryon';
 import { fetchStatus, type ServerStatus } from './api/server';
+import { HAS_API } from './api/base';
 import { fetchLocalWeather } from './lib/weather';
 
-export const FREE_STYLES_PER_DAY = 10;
+export interface WearEntry {
+  id: string;
+  at: string;
+  pieces: { id: string; name: string; previous?: string }[];
+}
+
+export interface Comparison {
+  id: string;
+  selection: Selection;
+  url: string;
+  applied: string[];
+  expires: number;
+}
 export const PHOTO_TTL_MS = 24 * 3600e3;
 
 interface State {
@@ -17,18 +30,21 @@ interface State {
   outfits: Outfit[];
   scannedCount: number;
   prefs: Preferences;
-  styleUses: { day: string; used: number; bonus: number };
+  wearHistory: WearEntry[];
 
   // Session only
   selection: Selection;
   renderedUrl: string | null; // cleared whenever the selection changes
   rendering: boolean;
+  result: Comparison | null;
+  comparisons: Comparison[];
   renderStep: string | null;
   renderError: string | null;
   weather: Weather;
   status: ServerStatus;
   consent: boolean;
   consentOpen: boolean;
+  photoRevision: number;
   userPhoto: { blob: Blob; url: string; addedAt: number } | null;
   toast: string | null;
 
@@ -41,18 +57,20 @@ interface State {
   deleteOutfit: (id: string) => void;
   applyOutfit: (id: string) => void;
   logWear: () => void;
+  undoWear: () => void;
+  saveSelection: (selection: Selection, name?: string) => void;
+  addComparison: () => void;
+  removeComparison: (id: string) => void;
+  updateItem: (item: Item) => void;
   recommend: () => string;
   addItem: (item: Item) => void;
   removeItem: (id: string) => void;
   addFromLink: (url: string, slot: Slot, name: string, price?: number) => void;
   learn: (item: Item | null | undefined, weight?: number) => void;
-  styleCreditsLeft: () => number;
-  useStyleCredit: () => boolean;
-  unlockStyles: () => void;
   openConsent: () => void;
   closeConsent: () => void;
   acceptConsent: () => void;
-  renderLook: () => Promise<void>;
+  renderLook: (demo?: boolean) => Promise<void>;
   setUserPhoto: (file: Blob | null) => void;
   deleteAllPhotos: () => void;
   showToast: (msg: string) => void;
@@ -61,13 +79,35 @@ interface State {
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 let started = false;
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
-const today = () => new Date().toISOString().slice(0, 10);
+let activeRender: AbortController | null = null;
+function cancelRender() {
+  activeRender?.abort();
+  activeRender = null;
+}
+const emptyRender = { result: null, renderedUrl: null, rendering: false, renderError: null, renderStep: null };
 const bump = (rec: Record<string, number>, key: string | undefined, w: number) =>
   key ? { ...rec, [key]: (rec[key] ?? 0) + w } : rec;
 
+let storageWarning = false;
 const idbStorage: StateStorage = {
-  getItem: async (k) => (await idbGet<string>(k)) ?? null,
-  setItem: (k, v) => idbSet(k, v),
+  getItem: async (k) => {
+    try {
+      const raw = await idbGet<string>(k);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.state?.items) || !Array.isArray(parsed.state?.outfits)) throw new Error('Invalid saved wardrobe');
+      }
+      return raw ?? null;
+    } catch {
+      queueMicrotask(() => useStore.getState().showToast('Saved wardrobe could not be opened. Try restoring a backup.'));
+      return null;
+    }
+  },
+  setItem: (k, v) => idbSet(k, v).catch(() => {
+    if (storageWarning) return;
+    storageWarning = true;
+    useStore.getState().showToast('Changes could not be saved on this device. Export your wardrobe from Profile.');
+  }),
   removeItem: (k) => del(k),
 };
 
@@ -78,32 +118,42 @@ export const useStore = create<State>()(
       outfits: SEED_OUTFITS,
       scannedCount: 4,
       prefs: { styles: {}, stores: {}, colors: {}, prices: [] },
-      styleUses: { day: today(), used: 0, bonus: 0 },
+      wearHistory: [],
 
       selection: DEFAULT_SELECTION,
-      renderedUrl: null,
-      rendering: false,
-      renderStep: null,
-      renderError: null,
+      ...emptyRender,
+      comparisons: [],
       weather: WEATHER,
       status: { online: false, tryon: false, ai: false },
       consent: false,
       consentOpen: false,
       userPhoto: null,
+      photoRevision: 0,
       toast: null,
 
       init: async () => {
         if (started) return; // StrictMode runs effects twice in dev
         started = true;
-        const status = await fetchStatus();
-        setLiveTryOn(status.tryon);
-        set({ status });
-        const w = await fetchLocalWeather();
-        if (w) set({ weather: w });
+        const refresh = async () => {
+          const status = await fetchStatus();
+          setLiveTryOn(status.tryon);
+          set({ status: { ...status, tryon: !USE_MOCK } });
+        };
+        void refresh();
+        if (HAS_API) {
+          setTimeout(() => { if (!get().status.online) void refresh(); }, 10_000);
+          window.addEventListener('focus', () => { if (!get().status.online) void refresh(); });
+        }
+        void fetchLocalWeather().then((weather) => { if (weather) set({ weather }); });
         // Privacy: the try-on photo auto-deletes after 24 h (Clothsy also drops uploads after 24 h).
         setInterval(() => {
           const p = get().userPhoto;
           if (p && Date.now() - p.addedAt > PHOTO_TTL_MS) get().deleteAllPhotos();
+          const { result, comparisons } = get();
+          if (result && result.expires <= Date.now()) set({ result: null, renderedUrl: null });
+          if (comparisons.some((look) => look.expires <= Date.now())) {
+            set({ comparisons: comparisons.filter((look) => look.expires > Date.now()) });
+          }
         }, 60e3);
       },
 
@@ -115,7 +165,16 @@ export const useStore = create<State>()(
         if (next) get().learn(get().items.find((i) => i.id === next), 1);
       },
 
-      setSelection: (sel) => set({ selection: sel, renderedUrl: null, renderError: null }),
+      setSelection: (sel) => {
+        const { items, selection } = get();
+        const next = { ...sel };
+        for (const slot of Object.keys(next) as Slot[]) {
+          if (!items.some((item) => item.id === next[slot] && item.slot === slot)) next[slot] = null;
+        }
+        if ((Object.keys(next) as Slot[]).every((slot) => next[slot] === selection[slot])) return;
+        cancelRender();
+        set({ selection: next, ...emptyRender });
+      },
 
       applyLook: (look) => {
         const cur = get().selection;
@@ -135,18 +194,25 @@ export const useStore = create<State>()(
         // Colour-aware shuffle: pick a top, then a bottom that goes with it, then shoes that go with the bottom.
         const top = pick(owned.filter((i) => i.slot === 'top'));
         const bottoms = owned.filter((i) => i.slot === 'bottom');
-        const bottom = pick(bottoms.filter((b) => goesWith(top, b)).length ? bottoms.filter((b) => goesWith(top, b)) : bottoms);
-        const shoes = owned.filter((i) => i.slot === 'shoes');
-        const shoe = pick(shoes.filter((s) => goesWith(bottom, s)).length ? shoes.filter((s) => goesWith(bottom, s)) : shoes);
-        const next = { ...selection, top: top.id, bottom: bottom.id, shoes: shoe.id };
-        for (const slot of REQUIRED_SLOTS) if (!next[slot]) next[slot] = pick(owned.filter((i) => i.slot === slot)).id;
+        const matchingBottoms = bottoms.filter((bottom) => top && goesWith(top, bottom));
+        const bottom = pick(matchingBottoms.length ? matchingBottoms : bottoms);
+        const shoes = owned.filter((item) => item.slot === 'shoes');
+        const matchingShoes = shoes.filter((shoe) => bottom && goesWith(bottom, shoe));
+        const shoe = pick(matchingShoes.length ? matchingShoes : shoes);
+        const next = { ...selection, top: top?.id ?? null, bottom: bottom?.id ?? null, shoes: shoe?.id ?? null };
         get().setSelection(next);
       },
 
-      saveOutfit: (name) => {
-        const { outfits, selection, items } = get();
+      saveOutfit: (name) => get().saveSelection(get().selection, name),
+
+      saveSelection: (selection, name) => {
+        const { outfits, items } = get();
+        if (!Object.values(selection).some(Boolean)) return get().showToast('Choose a garment to save an outfit.');
+        if ((Object.keys(selection) as Slot[]).some((slot) => selection[slot] && !items.some((item) =>
+          item.id === selection[slot] && item.slot === slot))) return get().showToast('A garment in this outfit was removed or moved.');
+
         const n = name?.trim() || `Outfit ${outfits.length + 1}`;
-        set({ outfits: [...outfits, { id: `o-${Date.now()}`, name: n, selection: { ...selection } }] });
+        set({ outfits: [...outfits, { id: crypto.randomUUID(), name: n, selection: { ...selection } }] });
         Object.values(selection).forEach((id) => id && get().learn(items.find((i) => i.id === id), 3));
         get().showToast(`Saved "${n}"`);
       },
@@ -161,11 +227,36 @@ export const useStore = create<State>()(
       },
 
       logWear: () => {
-        const { items, selection } = get();
-        const now = new Date().toISOString();
-        const chosen = new Set(Object.values(selection).filter(Boolean));
-        set({ items: items.map((i) => (i.owned && chosen.has(i.id) ? { ...i, wears: i.wears + 1, lastWorn: now } : i)) });
-        get().showToast('Logged today\'s wear. Cost per wear just went down.');
+        const { items, selection, wearHistory } = get();
+        const now = new Date();
+        const chosen = items.filter((item) => item.owned && Object.values(selection).includes(item.id));
+        const alreadyLogged = new Set(wearHistory.filter((entry) => new Date(entry.at).toDateString() === now.toDateString())
+          .flatMap((entry) => entry.pieces.map((piece) => piece.id)));
+        const pieces = chosen.filter((item) => !alreadyLogged.has(item.id))
+          .map((item) => ({ id: item.id, name: item.name, previous: item.lastWorn }));
+        if (!pieces.length) return get().showToast(chosen.length ? 'These pieces are already logged today.' : 'Choose an owned piece to log a wear.');
+        const at = now.toISOString();
+        const ids = new Set(pieces.map((piece) => piece.id));
+        set({
+          items: items.map((item) => ids.has(item.id) ? { ...item, wears: item.wears + 1, lastWorn: at } : item),
+          wearHistory: [{ id: crypto.randomUUID(), at, pieces }, ...wearHistory],
+        });
+        get().showToast('Wear logged. Undo is available in Statistics.');
+      },
+
+      undoWear: () => {
+        const { items, wearHistory } = get();
+        const [entry, ...remaining] = wearHistory;
+        if (!entry) return;
+        const affected = new Map(entry.pieces.map((piece) => [piece.id, piece]));
+        set({
+          items: items.map((item) => {
+            const piece = affected.get(item.id);
+            return piece ? { ...item, wears: Math.max(0, item.wears - 1), lastWorn: piece.previous } : item;
+          }),
+          wearHistory: remaining,
+        });
+        get().showToast('Last wear log undone.');
       },
 
       recommend: () => {
@@ -188,11 +279,12 @@ export const useStore = create<State>()(
         const bottom = best('bottom', top);
         const shoes = best('shoes', bottom);
         const hat = coldOrWet ? (owned.find((i) => i.id === 'h-beanie') ?? best('hat')) : null;
-        get().setSelection({ top: top.id, bottom: bottom.id, shoes: shoes.id, hat: hat?.id ?? null, bag: selection.bag });
+        get().setSelection({ top: top?.id ?? null, bottom: bottom?.id ?? null, shoes: shoes?.id ?? null, hat: hat?.id ?? null, bag: selection.bag });
 
-        const names = [top, bottom, shoes].map((i) => i.name.toLowerCase());
-        const list = hat ? `${names.join(', ')} and a ${hat.name.toLowerCase()}` : `${names[0]}, ${names[1]} and ${names[2]}`;
-        return `Picked for ${weather.tempF}°F, ${weather.note}: ${list}.`;
+        const names = [top, bottom, shoes, hat].flatMap((item) => item ? [item.name] : []);
+        return names.length
+          ? `Picked for ${weather.tempF}°F, ${weather.note}: ${names.join(', ')}.`
+          : 'Add a piece through Scan to get outfit recommendations.';
       },
 
       addItem: (item) => {
@@ -200,9 +292,22 @@ export const useStore = create<State>()(
         get().showToast(`${item.name} added to your Locker`);
       },
 
+      updateItem: (item) => {
+        const { items, outfits, selection } = get();
+        const previous = items.find((entry) => entry.id === item.id && entry.owned);
+        if (!previous) return;
+        const moved = previous.slot !== item.slot;
+        const update = (look: Selection) => moved && look[previous.slot] === item.id ? { ...look, [previous.slot]: null } : look;
+        set({ items: items.map((entry) => entry.id === item.id ? item : entry), outfits: outfits.map((outfit) => ({ ...outfit, selection: update(outfit.selection) })) });
+        if (Object.values(selection).includes(item.id)) {
+          cancelRender();
+          set({ selection: update(selection), ...emptyRender });
+        }
+      },
+
       removeItem: (id) => {
         const sel = { ...get().selection };
-        for (const k of Object.keys(sel) as Slot[]) if (sel[k] === id) sel[k] = OPTIONAL_SLOTS.includes(k) ? null : DEFAULT_SELECTION[k];
+        for (const k of Object.keys(sel) as Slot[]) if (sel[k] === id) sel[k] = null;
         set({ items: get().items.filter((i) => i.id !== id), outfits: get().outfits.filter((o) => !Object.values(o.selection).includes(id)) });
         get().setSelection(sel);
       },
@@ -245,22 +350,6 @@ export const useStore = create<State>()(
         });
       },
 
-      styleCreditsLeft: () => {
-        const u = get().styleUses;
-        return u.day === today() ? FREE_STYLES_PER_DAY + u.bonus - u.used : FREE_STYLES_PER_DAY;
-      },
-      useStyleCredit: () => {
-        if (get().styleCreditsLeft() <= 0) return false;
-        const u = get().styleUses;
-        set({ styleUses: u.day === today() ? { ...u, used: u.used + 1 } : { day: today(), used: 1, bonus: 0 } });
-        return true;
-      },
-      unlockStyles: () => {
-        const u = get().styleUses;
-        set({ styleUses: { ...u, day: today(), bonus: u.bonus + 10 } });
-        get().showToast('Demo checkout: 10 more styling sessions unlocked (no charge)');
-      },
-
       openConsent: () => set({ consentOpen: true }),
       closeConsent: () => set({ consentOpen: false }),
       acceptConsent: () => {
@@ -268,45 +357,60 @@ export const useStore = create<State>()(
         void get().renderLook();
       },
 
-      renderLook: async () => {
-        const { consent, selection, items, userPhoto } = get();
-        if (!consent) {
-          set({ consentOpen: true });
-          return;
-        }
-        const snapshot = JSON.stringify(selection);
-        // The API takes one garment per call, so we chain: top on your photo, then
-        // the bottom on that result. Shoes/hats/bags stay in the instant preview.
-        const garments = (['top', 'bottom'] as const)
-          .map((slot) => items.find((i) => i.id === selection[slot]))
-          .filter((i): i is Item => !!i)
-          .map((i) => ({ id: i.id, imageUrl: i.imageUrl, title: i.name }));
-        set({ rendering: true, renderError: null, renderStep: null });
+      addComparison: () => {
+        const { result, comparisons } = get();
+        if (!result || result.expires <= Date.now() || comparisons.some((look) => look.id === result.id)) return;
+        if (comparisons.length >= 3) return get().showToast('Remove a comparison look before adding another.');
+        set({ comparisons: [...comparisons, result] });
+      },
+
+      removeComparison: (id) => set({ comparisons: get().comparisons.filter((look) => look.id !== id) }),
+
+      renderLook: async (demo = USE_MOCK) => {
+        const { consent, selection, items, userPhoto, rendering } = get();
+        if (rendering) return;
+        if (!demo && !userPhoto) return set({ renderError: 'Add a personal photo to generate a Clothsy try-on.' });
+        if (!demo && !consent) return set({ consentOpen: true });
+        const garments = (['top', 'bottom'] as const).flatMap((slot) => {
+          const item = items.find((entry) => entry.id === selection[slot] && entry.slot === slot);
+          return item ? [{ id: item.id, imageUrl: item.imageUrl, title: item.name }] : [];
+        });
+        const controller = new AbortController();
+        activeRender = controller;
+        set({ ...emptyRender, rendering: true });
         try {
-          const res = await requestTryOn({ photo: userPhoto?.blob ?? null, garments }, (done, total) =>
-            set({ renderStep: `Fitting ${garments[done]?.title.toLowerCase() ?? 'your look'} (${done + 1}/${total})` }),
-          );
-          // Ignore the result if the user changed the look while it rendered.
-          if (JSON.stringify(get().selection) === snapshot) set({ renderedUrl: res.url });
-          garments.forEach((g) => get().learn(items.find((i) => i.id === g.id), 2));
-          if (res.cached) get().showToast('Loaded from your recent renders (no credit used)');
-        } catch (e) {
-          set({ renderError: friendlyError(e) });
+          const render = await requestTryOn({ photo: userPhoto?.blob ?? null, garments }, controller.signal,
+            (renderStep) => { if (!controller.signal.aborted) set({ renderStep }); }, demo);
+          if (controller.signal.aborted) return;
+          const result = { ...render, selection: { ...selection }, id: crypto.randomUUID() };
+          set({ renderedUrl: result.url, result });
+          garments.forEach((garment) => get().learn(items.find((item) => item.id === garment.id), 2));
+          if (render.cached) get().showToast('Reused your session render. No new credits used.');
+        } catch (error) {
+          if (!controller.signal.aborted) set({ renderError: friendlyError(error) });
         } finally {
-          set({ rendering: false, renderStep: null });
+          if (activeRender === controller) {
+            activeRender = null;
+            set({ rendering: false, renderStep: null });
+          }
         }
       },
 
       setUserPhoto: (file) => {
         const prev = get().userPhoto;
+        cancelRender();
+        clearTryOnCache();
         if (prev) URL.revokeObjectURL(prev.url);
-        set({ userPhoto: file ? { blob: file, url: URL.createObjectURL(file), addedAt: Date.now() } : null, renderedUrl: null });
+        set({
+          photoRevision: get().photoRevision + 1,
+          userPhoto: file ? { blob: file, url: URL.createObjectURL(file), addedAt: Date.now() } : null,
+          ...emptyRender, comparisons: [], consent: false, consentOpen: false,
+        });
       },
 
       deleteAllPhotos: () => {
         get().setUserPhoto(null);
-        set({ renderedUrl: null, consent: false });
-        get().showToast('Your photos and renders were deleted');
+        get().showToast('Cleared photos and renders from this tab.');
       },
 
       showToast: (msg) => {
@@ -318,9 +422,10 @@ export const useStore = create<State>()(
     {
       name: 'fitlocker',
       version: 1,
+      onRehydrateStorage: () => (state) => { if (state) state.setSelection(state.selection); },
       storage: createJSONStorage(() => idbStorage),
       // Photos and renders are never persisted: a reload deletes them.
-      partialize: (s) => ({ items: s.items, outfits: s.outfits, scannedCount: s.scannedCount, prefs: s.prefs, styleUses: s.styleUses }),
+      partialize: (s) => ({ items: s.items, outfits: s.outfits, scannedCount: s.scannedCount, prefs: s.prefs, wearHistory: s.wearHistory }),
     },
   ),
 );
