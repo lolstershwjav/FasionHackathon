@@ -40,3 +40,11 @@ The backend validates requests and responses, uses bounded timeouts and idempote
 These upgrades were prepared before the published December 8–31 event. Devpost requires existing projects to receive significant updates after the submission period opens and to explain them in the entry. Log eligible updates by commit and date after the actual opening. Follow the [official rules](https://hackthefashion-global-26.devpost.com/rules), including consent from adults whose images are used.
 
 For a real Clothsy quality check, use consented adult photos and test top-only, bottom-only, then both stage orders using the same garments. Compare garment color and pattern, silhouette, preservation of the other garment, and artifacts around hands and edges. Record timings and failed jobs separately from simulated or cached runs. Review the [Clothsy API documentation](https://clothsyai.fabricvton.com/docs/api).
+
+## Judge demo
+
+Open the Locker and use **Sample garments** to pick the black tee and blue jeans. The four sample flat lays are AI-generated for FitLocker and show garments only. On a deployed backend, use a photo of a consenting adult for the person input. Generate the first look and add it to comparison. Swap the blue jeans for khaki chinos, generate again, then save the preferred outfit. To demonstrate the scanner, photograph one garment you own and review it before adding it to the Locker.
+
+For the 1–3 minute submission video, capture the public site, one scan, the two actual Clothsy results, and saving the preferred outfit. Show the garment inputs and explain that the backend submits one garment per stage and reuses the unchanged top. For screenshots, capture the Locker and the comparison with permission from the adult shown. Keep a simulation available for troubleshooting, and identify it as such.
+
+Devpost's schedule places the submission window between December 8, 2026 at midnight ET and December 31 at 5 p.m. ET. This judge-demo preparation is pre-submission work. Keep a dated record of any significant in-window change and its test results for the entry.

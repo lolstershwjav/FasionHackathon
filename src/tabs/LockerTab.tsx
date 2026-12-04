@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Category, Item, Slot } from '../types';
-import { CATEGORIES, CATEGORY_LABEL, CATEGORY_SLOTS, RELATED_SLOT } from '../data';
+import { CATEGORIES, CATEGORY_LABEL, CATEGORY_SLOTS, RELATED_SLOT, isStarterPiece } from '../data';
 import { useStore } from '../store';
 import { goesWith } from '../lib/color';
 import { CATEGORY_ICON, BackIcon, SparkleIcon } from '../components/icons';
@@ -39,7 +39,9 @@ function CategoryHome(props: {
   const [query, setQuery] = useState('');
   const items = useStore((s) => s.items);
   const select = useStore((s) => s.select);
+  const selection = useStore((s) => s.selection);
   const owned = items.filter((item) => item.owned);
+  const starter = owned.filter((item) => isStarterPiece(item) && item.imageUrl);
   const matches = query.trim() ? owned.filter((item) => wardrobeMatches(item, query)) : [];
   const outfitCount = useStore((s) => s.outfits.length);
   const recommend = useStore((s) => s.recommend);
@@ -54,11 +56,26 @@ function CategoryHome(props: {
       </div>
 
       <input type="search" className="text-input" aria-label="Search wardrobe" placeholder="Search wardrobe, e.g. black shirts or under $50" value={query} onChange={(event) => setQuery(event.target.value)} />
-      {query.trim() ? (
+      {query.trim() && (
         matches.length ? <div className="item-grid">{matches.map((item, index) =>
           <ItemCard key={item.id} item={item} index={index} onClick={() => select(item.slot, item.id)} selected={false} />)}</div>
           : <p className="hint" role="status">No matching pieces.</p>
-      ) : <QuickSwap />}
+      )}
+      {!query.trim() && starter.length > 0 && (
+        <section aria-labelledby="starter-heading" className="starter-wardrobe">
+          <header>
+            <h2 id="starter-heading" className="view-title">Sample garments</h2>
+            <p className="hint">Pick a top and a bottom to try on, or <a href="#scan">scan your own</a>. These are generated garment images.</p>
+          </header>
+          <div className="starter-grid">
+            {starter.map((item, index) => (
+              <ItemCard key={item.id} item={item} index={index} selected={selection[item.slot] === item.id}
+                onClick={() => select(item.slot, item.id)} label={item.slot === 'top' ? 'Top' : 'Bottom'} />
+            ))}
+          </div>
+        </section>
+      )}
+      {!query.trim() && <QuickSwap />}
       {!owned.length && <p className="hint">Your wardrobe is empty. <a href="#scan">Scan your first piece</a>.</p>}
 
       <div className="tile-grid">
