@@ -8,7 +8,7 @@ const MODEL = process.env.CLAUDE_MODEL ?? 'claude-opus-5-5';
 
 let client = null;
 export const aiEnabled = () => !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
-const getClient = () => (client ??= new Anthropic());
+const getClient = () => (client ??= new Anthropic({ timeout: 25_000, maxRetries: 0 }));
 
 const SLOTS = ['top', 'bottom', 'shoes', 'hat', 'bag'];
 
