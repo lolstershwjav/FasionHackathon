@@ -49,12 +49,14 @@ export function PackTab() {
   const [req, setReq] = useState<PackRequest>({ destination: 'Miami', days: 5, bag: 'Carry-on', laundry: false });
   const [city, setCity] = useState('Miami');
   const [trip, setTrip] = useState<TripForecast | null>(null);
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [looking, setLooking] = useState(false);
 
-  // Live forecast for any city (Open-Meteo); falls back to the stand-in list.
+  // Forecasts cover the next days from today, with generic packing when unavailable.
   useEffect(() => {
     let off = false;
     setLooking(true);
+    setTrip(null);
     const t = setTimeout(async () => {
       const f = await tripForecast(req.destination, req.days);
       if (!off) {
@@ -68,9 +70,8 @@ export function PackTab() {
     };
   }, [req.destination, req.days]);
 
-  const fallback = DESTINATIONS.find((d) => d.name.toLowerCase() === req.destination.toLowerCase()) ?? DESTINATIONS[2];
-  const climate = trip?.climate ?? fallback.climate;
-  const rainy = (trip?.rainyDays ?? 0) > 0 || /rain|drizzle/.test(fallback.note);
+  const climate = trip?.climate ?? 'mild';
+  const rainy = (trip?.rainyDays ?? 0) > 0;
   const plan = packList(req, climate);
 
   const picks = useMemo(
@@ -79,7 +80,7 @@ export function PackTab() {
   );
   const outfitCount = useMemo(() => {
     const [t, b, s] = [picks[0].items, picks[1].items, picks[2].items];
-    return t.length * b.length * Math.max(1, s.length);
+    return t.length * b.length * s.length;
   }, [picks]);
 
   return (
@@ -139,20 +140,22 @@ export function PackTab() {
           'Checking the forecast…'
         ) : trip ? (
           <>
-            <strong>{trip.name}:</strong> highs around {trip.highF}°F, lows {trip.lowF}°F, {trip.note}.
+            <strong>{trip.name}</strong> · Live forecast for the next {trip.daysCovered} days. {trip.lowF}–{trip.highF}°F, {trip.note}. {trip.daysCovered < req.days && 'Later days are outside this forecast.'}
           </>
         ) : (
           <>
-            <strong>{fallback.name}:</strong> {fallback.tempF}°F and {fallback.note}.
+            Forecast unavailable for {req.destination}. Showing a general packing plan.
           </>
         )}
         {' '}
         {plan.outfitsNeeded} outfits needed{req.laundry ? ' (with a wash mid-trip)' : ''}.
         {plan.limited && <> Your {req.bag.toLowerCase()} fits {BAG_CAPACITY[req.bag]} tops, so plan on repeat wears.</>}
         {plan.layers > 0 && <> Bring {plan.layers} warm layer{plan.layers > 1 ? 's' : ''}.</>}
-        {rainy && <> Pack a rain jacket.</>}
+        {rainy && <> Rain is possible. Check that you have a waterproof layer.</>}
+        {trip && trip.lowF <= 45 && <> Cold weather expected. Pack a warm layer.</>}
       </p>
 
+      <h3>Packing checklist</h3>
       <ul className="pack-list">
         {picks
           .filter((r) => r.count > 0)
@@ -162,17 +165,18 @@ export function PackTab() {
               <span className="pack-count">{r.count}</span>
               <span className="pack-items">
                 {r.items.map((i) => (
-                  <span key={i.id} className="look-item">
+                  <label key={i.id} className="look-item">
+                    <input type="checkbox" checked={!!checked[i.id]} onChange={(event) => setChecked({ ...checked, [i.id]: event.target.checked })} />
                     <Swatch item={i} size="sm" />
                     {i.name}
-                  </span>
+                  </label>
                 ))}
                 {r.items.length < r.count && <span className="hint">you own {r.items.length}, consider borrowing or buying</span>}
               </span>
             </li>
           ))}
       </ul>
-      <p className="hint">These pieces mix into about {outfitCount} different outfits.</p>
+      <p className="hint">Up to {outfitCount} top, bottom and shoe combinations.</p>
     </div>
   );
 }

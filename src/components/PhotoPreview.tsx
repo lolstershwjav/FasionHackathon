@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Item, Slot } from '../types';
 import { PHOTO_TTL_MS, useStore } from '../store';
 import { SIMULATED } from '../api/tryon';
@@ -16,8 +16,11 @@ export function PhotoPreview() {
   const userPhoto = useStore((s) => s.userPhoto);
   const setUserPhoto = useStore((s) => s.setUserPhoto);
   const showToast = useStore((s) => s.showToast);
+  const uploadSequence = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const [split, setSplit] = useState(100); // before/after slider: % of the render shown
+
+  useEffect(() => setSplit(100), [renderedUrl]);
 
   const get = (slot: Slot) => {
     const id = selection[slot];
@@ -28,7 +31,7 @@ export function PhotoPreview() {
 
   return (
     <div className={`photo-frame ${rendering ? 'is-rendering' : ''}`}>
-      <span className="photo-label">Your photo</span>
+      <span className="photo-label">{userPhoto ? 'Your photo' : 'Outfit preview'}</span>
       <button className="photo-upload" aria-label="Use my own photo" onClick={() => fileRef.current?.click()}>
         <CameraIcon size={16} />
       </button>
@@ -43,7 +46,10 @@ export function PhotoPreview() {
           if (!f) return;
           try {
             // Any size in: resized to ~1600 px JPEG (Clothsy's limit is 4 MB).
+            const sequence = ++uploadSequence.current;
+            const photoRevision = useStore.getState().photoRevision;
             const small = await compressPhoto(f, MAX_PHOTO_BYTES);
+            if (sequence !== uploadSequence.current || useStore.getState().photoRevision !== photoRevision) return;
             setUserPhoto(small);
             if (small.size < f.size) showToast(`Photo optimized: ${(f.size / 1048576).toFixed(1)} MB → ${(small.size / 1048576).toFixed(1)} MB`);
           } catch {
@@ -92,8 +98,8 @@ export function PhotoPreview() {
         <Figure {...layers} rendered={renderedUrl === SIMULATED} />
       )}
 
-      {rendering && <div className="render-overlay">{renderStep ?? 'Rendering…'}</div>}
-      {renderedUrl && <span className="ai-label">AI-generated try-on</span>}
+      {rendering && <div className="render-overlay" aria-hidden="true">{renderStep ?? 'Rendering…'}</div>}
+      {renderedUrl && <span className="ai-label">{realRender ? 'AI-generated try-on' : 'Simulated preview'}</span>}
       {userPhoto && (
         <span className="ttl-label" title="Your photo is never saved and auto-deletes">
           🔒 Deletes in {Math.max(1, Math.ceil((PHOTO_TTL_MS - (Date.now() - userPhoto.addedAt)) / 3600e3))}h

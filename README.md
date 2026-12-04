@@ -1,90 +1,42 @@
-# FitLocker (prototype)
+# FitLocker
 
-A React + TypeScript build of the FitLocker UI spec: a game-locker style virtual wardrobe on top of the Clothsy try-on API.
+FitLocker is a game-inspired wardrobe organizer and virtual try-on demo for HackTheFashion Global '26. The React frontend works on GitHub Pages with IndexedDB. A separate Node service holds API credentials.
 
-## Run it
+## Local setup
 
-Needs Node.js 20.12+.
+Use Node 24 and run:
 
-```
-npm install
-cp .env.example .env.local   # add CLOTHSY_API_KEY and ANTHROPIC_API_KEY (both optional)
-npm start                    # API server on :8787 + app on http://localhost:5173
-```
-
-- **No keys:** everything works with simulated try-ons and built-in (rule-based) styling and tagging.
-- **CLOTHSY_API_KEY:** real try-ons switch on automatically. A look renders by chaining: the top on your photo, then the bottom on that result (1 credit per step). Steps are cached for 23 h, so re-rendering is free. Set `VITE_TRYON_MOCK=true` to force simulation while building UI.
-- **ANTHROPIC_API_KEY:** Claude tags scanned clothes and powers the Stylist (outfits, inspiration-photo recreation, shop picks).
-
-Keys are read only by `server/`; the browser never sees them.
-
-## Deploy to GitHub Pages
-
-**Live site:** https://lolstershwjav.github.io/FasionHackathon/
-
-Every push to `main` builds and deploys automatically (`.github/workflows/deploy.yml`). One-time setup: in the repo go to **Settings > Pages** and set **Source** to **GitHub Actions**. You can also redeploy any time from the **Actions** tab ("Deploy to GitHub Pages" > Run workflow).
-
-GitHub Pages only serves static files, so the Pages build runs **without the backend**: simulated try-ons, built-in styling and tagging, and web-link import only for image hosts that allow it. Background removal, weather, the closet and everything else work fully in the browser.
-
-**Optional: real try-ons and AI on the Pages site.** Host `server/` anywhere that runs Node (Render, Railway, Fly.io, a VPS) with `CLOTHSY_API_KEY`, `ANTHROPIC_API_KEY` and `ALLOWED_ORIGINS=https://lolstershwjav.github.io`. Then add a repository variable `API_BASE` (Settings > Secrets and variables > Actions > Variables) set to the server's URL, e.g. `https://fitlocker-api.onrender.com`, and redeploy. Never put API keys in `VITE_*` variables: those end up in the public bundle.
-
-To check a production build locally: `npm run build && npm run preview`.
-
-## How it works
-
-**Digitizing clothes (Scan tab).** Photo → downscaled → background removed in the browser (`@imgly/background-removal`, model downloads once) → cropped to the garment → Claude vision tags name, category, colour, pattern, season, style and warmth (fallback: colour and shape heuristics) → saved to the Locker as a transparent cutout on this device (IndexedDB). For try-on, the cutout is flattened onto white and uploaded to Clothsy's free image upload, so scanned clothes can be tried on. Several photos at once = batch scan.
-
-**AI stylist (Stylist tab).** Claude gets the closet, the shop, live weather and learned preferences, and returns structured JSON: real item IDs for each slot, a short explanation, up to 3 shop picks, and (for inspiration photos) each piece matched to your closet. The server rejects any ID that doesn't exist. 10 free sessions a day, then a demo pay-per-suggestion unlock.
-
-**Learned preferences.** Tapping, saving and rendering items builds style, store, colour and price affinities. The Shop ranks by closet fit + taste + price fit, and the "Biggest closet gap" card picks the purchase that unlocks the most new outfits per dollar.
-
-**Other features.** Quick-swap carousel, colour-aware Shuffle, before/after try-on slider, live weather (Open-Meteo) for Recommend and Pack, packing from your real clothes for any city's forecast, wear logging and cost-per-wear stats, try-on photo kept in memory only and auto-deleted after 24 h.
-
-**Licence note.** `@imgly/background-removal` is AGPL-3.0. Keep this repo open source under a compatible licence, or swap it out.
-
-## Layout
-
-```
-src/
-  App.tsx                 shell: top bar, photo column, active tab (hash routes: #shop, #pack, ...)
-  store.ts                Zustand store: selection, closet, outfits, scan count, render state, consent, photo
-  data.ts                 seed closet, shop items, outfits, weather, destinations (prototype stand-ins)
-  types.ts                Item / Outfit / Selection / PackRequest ...
-  lib/color.ts            colour helpers + "goes with N of yours" heuristic
-  api/tryon.ts            browser client -> our backend (mock mode, polling, friendly error copy)
-  components/
-    PhotoPreview.tsx      paper-doll layered preview, user photo upload, AI-generated label
-    PhotoColumn.tsx       photo + weather chip + Shuffle / Save
-    ItemCard.tsx, icons.tsx, ConsentModal.tsx, Toast.tsx, TopBar.tsx
-  tabs/
-    LockerTab.tsx         Home (tiles + Recommend) / Category (rail, grid, suggestions, Try this look) / Outfits
-    ShopTab.tsx           search, Under $50, style, Filters panel, personalization bar
-    ScanTab.tsx           drop zone, paste-a-link import, Cropped / Background removed / Auto-tagged
-    PackTab.tsx           destination, days, bag, laundry, packing formula
-    StatsTab.tsx          most worn + cost per wear, unworn 90 days, delete my photos
-  api/importImage.ts      add clothes from a web link (image URL or product page)
-  lib/slots.ts            slot keywords, used by Shop search and web-import tagging
-server/index.mjs          Node proxy that holds the keys (Clothsy try-on + routes)
-server/ai.mjs             Claude: garment tagging + stylist (structured outputs)
-server/importImage.mjs    GET /api/import-image: fetches a web image or a page's og:image, safely
-src/lib/imaging.ts        background removal, crop, cutouts, upload prep
-src/lib/recs.ts           shop ranking, closet-gap score, offline stylist
-src/lib/weather.ts        Open-Meteo live weather + trip forecasts
-src/tabs/StylistTab.tsx   AI stylist + inspiration recreate
+```sh
+npm ci
+cp .env.example .env.local
+npm run server
 ```
 
-## Adding clothes from the internet
+In another terminal run `npm run dev`. Without API keys, use the simulated try-on and the existing Stylist quick picks. Build with `npm run build` and open the production build with `npm run preview`. Production previews are offline demos unless `VITE_API_BASE` was set at build time. The Vite development server proxies API calls to port 8787.
 
-On the Scan tab, paste a link into the box under the drop zone, or drag a photo onto the drop zone from a shop's website. Both kinds of link work:
+## GitHub Pages and live try-on
 
-- a direct image link (right-click a photo, then "Copy image address")
-- a product page from most online shops (the page's main photo and title are used)
+1. In GitHub Settings → Pages, select **GitHub Actions**. The workflow builds Vite and deploys `dist`. Relative paths and hash navigation support the project URL.
+2. Deploy `render.yaml` from a Render account with repository access, or create an equivalent Node web service. Use Node 24, `npm ci --omit=dev`, `npm run server`, and health path `/api/health`. The service reads `PORT` from its host and defaults to 8787 locally.
+3. Set `CLOTHSY_API_KEY` to an active key in the hosting dashboard. Set `ANTHROPIC_API_KEY` if live Stylist and AI garment tags are wanted. Set `ALLOWED_ORIGINS=https://lolstershwjav.github.io` for the project site. Keep credentials on the server.
+4. Set the GitHub Actions repository variable `API_BASE` to the backend HTTPS origin and rerun **Deploy to GitHub Pages**. Confirm `/api/status` reports `tryon: true` and run an authorized adult test photo with a photographed top or bottom.
+5. For judging, warm up the service before the demo. Confirm the provider account has credits. Use the simulator for UI rehearsals.
 
-The image is fetched by `/api/import-image` (served by both `npm run dev` and `npm run server`), then goes through the same pipeline as a photo: background removal, crop, and AI tagging (the page title is used as a hint when AI is off). The route refuses non-web schemes and private, loopback and cloud-metadata addresses, and caps size (8 MB) and time (10 s). Put it behind sign-in before deploying publicly.
+Clothsy takes one garment per job. FitLocker fits a top first, then uses that result as the person image for the bottom. The result shows which garments were processed. The second pass may alter the first garment. Shoes, headwear and bags appear in the 2D outfit preview. Each new stage can consume a provider credit. Session-only image and stage caching can reuse an unchanged top across bottoms. Uploaded files and result URLs expire, and FitLocker clears local photos, comparison looks and cache when replacing or deleting the personal photo.
 
-## Still stand-ins
+The backend validates requests and responses, uses bounded timeouts and idempotency keys, and rate-limits paid calls. `CLOTHSY_DAILY_CREDIT_LIMIT` defaults to 24 new stages and `AI_DAILY_REQUEST_LIMIT` to 120 calls per rolling process window. The in-memory limits and polling handles reset on restart. Use one backend instance for this demo setup, and set provider budget limits independently. For a long-running public deployment, use persistent or shared quotas and job bookkeeping.
 
-- The shop catalogue is seed data without product photos. Use "+ Try on any product link" in Shop to try real products.
-- Seed closet items are colour swatches until you scan your own.
-- Shoes, hats and bags show in the instant preview but aren't sent to Clothsy (top + bottom only).
-- Pay-per-suggestion checkout is a demo (no payment).
+## Wardrobe and privacy
+
+- Scan individual pieces or a batch. Review each result, correct its category or name, and decide whether to add it. Duplicate warnings compare exact file and processed image data, plus visual similarity for new scans with matching colors and categories.
+- In Locker, use category **Edit** to change an item's details. Search supports phrases such as “black shirts,” “winter jackets,” “clothes I rarely wear” and “under $50.” “Rarely” matches items with at most two recorded wears.
+- Save up to three generated looks for side-by-side comparison. Saving a preferred outfit keeps the selection in the Locker. Try-on photos and generated images stay in the current tab, with a maximum 24-hour local lifetime. Clearing the tab's copies doesn't change Clothsy's retention.
+- Use **Wore it** to record owned garments once per local day. Statistics has an undo for the latest log, cost-per-wear and reuse metrics. Profile also links to travel forecasts, owned packing suggestions and a checklist.
+- Use **Profile → Export wardrobe** to create a JSON backup. Restore replaces the local wardrobe after confirmation. Backups contain garment images and wardrobe metadata, along with outfits, preferences and wear history. Personal try-on photos, results and cloud credentials are excluded.
+- Optional cloud transfer uses manual upload and download with a private wardrobe key. Set `WARDROBE_INVITE` and `WARDROBE_DB_PATH` on a backend with a persistent SQLite volume. Free Render web services have ephemeral disks, so the blueprint leaves sync disabled. Create a cloud wardrobe with the invite, save the generated key privately, and use it to download on another device. Simultaneous edits cause a revision conflict. Export local edits before downloading a newer cloud copy. IndexedDB continues to work offline.
+
+## Hackathon timeline and image quality
+
+These upgrades were prepared before the published December 8–31 event. Devpost requires existing projects to receive significant updates after the submission period opens and to explain them in the entry. Log eligible updates by commit and date after the actual opening. Follow the [official rules](https://hackthefashion-global-26.devpost.com/rules), including consent from adults whose images are used.
+
+For a real Clothsy quality check, use consented adult photos and test top-only, bottom-only, then both stage orders using the same garments. Compare garment color and pattern, silhouette, preservation of the other garment, and artifacts around hands and edges. Record timings and failed jobs separately from simulated or cached runs. Review the [Clothsy API documentation](https://clothsyai.fabricvton.com/docs/api).

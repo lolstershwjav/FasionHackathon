@@ -4,6 +4,8 @@ import { CATEGORIES, CATEGORY_LABEL, CATEGORY_SLOTS, RELATED_SLOT } from '../dat
 import { useStore } from '../store';
 import { goesWith } from '../lib/color';
 import { CATEGORY_ICON, BackIcon, SparkleIcon } from '../components/icons';
+import { ItemEditor } from '../components/ItemEditor';
+import { wardrobeMatches } from '../lib/wardrobeSearch';
 import { ItemCard, Swatch } from '../components/ItemCard';
 
 type View = { kind: 'home' } | { kind: 'category'; cat: Category } | { kind: 'outfits' };
@@ -34,6 +36,11 @@ function CategoryHome(props: {
   onOpen: (c: Category) => void;
   onOutfits: () => void;
 }) {
+  const [query, setQuery] = useState('');
+  const items = useStore((s) => s.items);
+  const select = useStore((s) => s.select);
+  const owned = items.filter((item) => item.owned);
+  const matches = query.trim() ? owned.filter((item) => wardrobeMatches(item, query)) : [];
   const outfitCount = useStore((s) => s.outfits.length);
   const recommend = useStore((s) => s.recommend);
 
@@ -46,7 +53,13 @@ function CategoryHome(props: {
         </button>
       </div>
 
-      <QuickSwap />
+      <input type="search" className="text-input" aria-label="Search wardrobe" placeholder="Search wardrobe, e.g. black shirts or under $50" value={query} onChange={(event) => setQuery(event.target.value)} />
+      {query.trim() ? (
+        matches.length ? <div className="item-grid">{matches.map((item, index) =>
+          <ItemCard key={item.id} item={item} index={index} onClick={() => select(item.slot, item.id)} selected={false} />)}</div>
+          : <p className="hint" role="status">No matching pieces.</p>
+      ) : <QuickSwap />}
+      {!owned.length && <p className="hint">Your wardrobe is empty. <a href="#scan">Scan your first piece</a>.</p>}
 
       <div className="tile-grid">
         {CATEGORIES.map((c, i) => {
@@ -91,8 +104,9 @@ function QuickSwap() {
     const list = items.filter((i) => i.owned && i.slot === slot);
     const optional = slot === 'hat' || slot === 'bag';
     const ids: (string | null)[] = optional ? [null, ...list.map((i) => i.id)] : list.map((i) => i.id);
+    if (!ids.length) return;
     const idx = ids.indexOf(selection[slot]);
-    const next = ids[(idx + delta + ids.length) % ids.length];
+    const next = ids[idx < 0 ? (delta === 1 ? 0 : ids.length - 1) : (idx + delta + ids.length) % ids.length];
     setDir({ ...dir, [slot]: delta });
     setSelection({ ...selection, [slot]: next });
   };
@@ -101,9 +115,10 @@ function QuickSwap() {
     <div className="quick-swap" aria-label="Quick swap">
       {SWAP_SLOTS.map(({ slot, label }) => {
         const item = items.find((i) => i.id === selection[slot]);
+        const available = items.filter((entry) => entry.owned && entry.slot === slot).length;
         return (
           <div key={slot} className="swap-row">
-            <button className="swap-arrow" aria-label={`Previous ${label}`} onClick={() => step(slot, -1)}>
+            <button className="swap-arrow" disabled={!available} aria-label={`Previous ${label}`} onClick={() => step(slot, -1)}>
               ‹
             </button>
             <div key={selection[slot] ?? 'none'} className={`swap-card ${dir[slot] === -1 ? 'from-left' : 'from-right'}`}>
@@ -113,7 +128,7 @@ function QuickSwap() {
                 <span className="item-name">{item?.name ?? 'None'}</span>
               </span>
             </div>
-            <button className="swap-arrow" aria-label={`Next ${label}`} onClick={() => step(slot, 1)}>
+            <button className="swap-arrow" disabled={!available} aria-label={`Next ${label}`} onClick={() => step(slot, 1)}>
               ›
             </button>
           </div>
@@ -129,13 +144,11 @@ function CategoryView({ cat, onCat, onBack }: { cat: Category; onCat: (c: Catego
   const items = useStore((s) => s.items);
   const selection = useStore((s) => s.selection);
   const select = useStore((s) => s.select);
-  const rendering = useStore((s) => s.rendering);
-  const renderStep = useStore((s) => s.renderStep);
-  const renderedUrl = useStore((s) => s.renderedUrl);
-  const renderError = useStore((s) => s.renderError);
-  const renderLook = useStore((s) => s.renderLook);
   const removeItem = useStore((s) => s.removeItem);
+  const updateItem = useStore((s) => s.updateItem);
   const [editing, setEditing] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const editItem = items.find((item) => item.id === editId);
 
   const slots = CATEGORY_SLOTS[cat];
   const list = items.filter((i) => i.owned && slots.includes(i.slot));
@@ -158,7 +171,7 @@ function CategoryView({ cat, onCat, onBack }: { cat: Category; onCat: (c: Catego
       <div className="row-between">
         <h2 className="view-title">{CATEGORY_LABEL[cat]}</h2>
         <span className="chip-row">
-          <button className={`chip ${editing ? 'on' : ''}`} onClick={() => setEditing(!editing)}>
+          <button className={`chip ${editing ? 'on' : ''}`} onClick={() => { setEditing(!editing); setEditId(null); }}>
             {editing ? 'Done' : 'Edit'}
           </button>
           <button className="chip" onClick={onBack}>
@@ -166,8 +179,12 @@ function CategoryView({ cat, onCat, onBack }: { cat: Category; onCat: (c: Catego
           </button>
         </span>
       </div>
-      {editing && <p className="hint">Tap a piece to remove it from your closet.</p>}
+      {editing && <p className="hint">Select a piece to edit its details.</p>}
 
+      {editing && editItem && <ItemEditor key={editItem.id} item={editItem}
+        onSave={(item) => { updateItem(item); setEditId(null); }}
+        onRemove={() => { removeItem(editItem.id); setEditId(null); }} onClose={() => setEditId(null)} />}
+      {!list.length && <p className="hint">No pieces here yet. <a href="#scan">Add a piece</a>.</p>}
       <div className="cat-body">
         <div className="rail" role="tablist" aria-label="Categories">
           {CATEGORIES.map((c) => {
@@ -195,7 +212,7 @@ function CategoryView({ cat, onCat, onBack }: { cat: Category; onCat: (c: Catego
               item={item}
               index={i}
               selected={selection[item.slot] === item.id}
-              onClick={() => (editing ? confirm(`Remove ${item.name} from your closet?`) && removeItem(item.id) : select(item.slot, item.id))}
+              onClick={() => (editing ? setEditId(item.id) : select(item.slot, item.id))}
               label={cat === 'acc' ? (item.slot === 'shoes' ? 'Shoes' : 'Bag') : undefined}
             />
           ))}
@@ -214,11 +231,6 @@ function CategoryView({ cat, onCat, onBack }: { cat: Category; onCat: (c: Catego
         </div>
       </div>
 
-      <button className="btn primary big" disabled={rendering} onClick={() => void renderLook()}>
-        <SparkleIcon size={20} />
-        {rendering ? renderStep ?? 'Rendering…' : renderedUrl ? 'Rendered. Try again?' : 'Try this look'}
-      </button>
-      <p className="hint">{renderError ?? 'Uses 1 try-on credit. The preview on the left is free.'}</p>
     </div>
   );
 }
@@ -242,33 +254,17 @@ function OutfitsView({ onBack }: { onBack: () => void }) {
       </div>
       <div className="outfit-grid">
         {outfits.map((o, i) => (
-          <button
-            key={o.id}
-            className="outfit-card"
-            style={{ animationDelay: `${i * 40}ms` }}
-            onClick={() => applyOutfit(o.id)}
-          >
-            <span className="outfit-bars">
-              <span style={{ background: colorOf(o.selection.top) }} />
-              <span style={{ background: colorOf(o.selection.bottom) }} />
-              <span style={{ background: colorOf(o.selection.shoes) }} />
-            </span>
-            <span className="item-name">{o.name}</span>
-            <span className="item-meta">
-              Tap to wear ·{' '}
-              <span
-                role="button"
-                tabIndex={0}
-                className="link"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  deleteOutfit(o.id);
-                }}
-              >
-                delete
+          <div key={o.id} className="outfit-entry" style={{ animationDelay: `${i * 40}ms` }}>
+            <button className="outfit-card" onClick={() => applyOutfit(o.id)}>
+              <span className="outfit-bars">
+                <span style={{ background: colorOf(o.selection.top) }} />
+                <span style={{ background: colorOf(o.selection.bottom) }} />
+                <span style={{ background: colorOf(o.selection.shoes) }} />
               </span>
-            </span>
-          </button>
+              <span className="item-name">{o.name}</span>
+            </button>
+            <button className="link" aria-label={`Delete ${o.name}`} onClick={() => deleteOutfit(o.id)}>Delete</button>
+          </div>
         ))}
       </div>
     </div>

@@ -105,11 +105,16 @@ export interface Digitized {
   patterned: boolean;
   aspect: number; // h / w
   bgRemoved: boolean;
+  imageHash: string;
+  perceptualHash: string;
 }
 
 export async function digitize(file: Blob, onStep?: (step: number) => void): Promise<Digitized> {
   onStep?.(0);
-  const base = downscale(await loadImage(file));
+  if (file.size > 20 * 1024 * 1024) throw new Error('Choose a garment photo under 20 MB.');
+  const image = await loadImage(file).catch(() => { throw new Error('Could not read this image. Try a clear JPEG, PNG or WebP.'); });
+  if (Math.min(image.naturalWidth, image.naturalHeight) < 100) throw new Error('Choose an image at least 100 × 100 pixels.');
+  const base = downscale(image);
   onStep?.(1);
   let cut = base;
   let bgRemoved = false;
@@ -131,6 +136,8 @@ export async function digitize(file: Blob, onStep?: (step: number) => void): Pro
     patterned: looksPatterned(final),
     aspect: final.height / final.width,
     bgRemoved,
+    imageHash: await imageDigest(file),
+    perceptualHash: await differenceHash(final),
   };
 }
 
@@ -160,10 +167,32 @@ export async function fileToJpegDataUrl(file: Blob, max = 1024): Promise<string>
  */
 export async function compressPhoto(file: Blob, maxBytes = 4 * 1024 * 1024): Promise<Blob> {
   const img = await loadImage(file);
-  if (file.size <= maxBytes && Math.max(img.width, img.height) <= 1600 && /jpe?g|png/.test(file.type)) return file;
+
   for (const [side, q] of [[1600, 0.9], [1400, 0.85], [1200, 0.8], [1000, 0.75]] as const) {
     const blob = await toBlob(await flattenToJpegCanvas(img, side), 'image/jpeg', q);
     if (blob.size <= maxBytes) return blob;
   }
   throw new Error('too large');
+}
+
+export async function imageDigest(image: Blob | string): Promise<string> {
+  const bytes = typeof image === 'string' ? new TextEncoder().encode(image) : await image.arrayBuffer();
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function differenceHash(source: HTMLCanvasElement) {
+  const small = await flattenToJpegCanvas(source, 64);
+  const [sample, context] = canvasFor(9, 8);
+  context.drawImage(small, 0, 0, sample.width, sample.height);
+  const { data } = context.getImageData(0, 0, sample.width, sample.height);
+  const light = (offset: number) => data[offset] * 0.299 + data[offset + 1] * 0.587 + data[offset + 2] * 0.114;
+  let bits = '';
+  for (let y = 0; y < 8; y++) {
+    for (let x = 0; x < 8; x++) {
+      const offset = (y * 9 + x) * 4;
+      bits += light(offset) > light(offset + 4) ? '1' : '0';
+    }
+  }
+  return bits;
 }

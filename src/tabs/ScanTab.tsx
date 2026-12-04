@@ -8,7 +8,7 @@ import { importFromLink, linkFromDrop } from '../api/importImage';
 import { slotFromText } from '../lib/slots';
 import { CameraIcon } from '../components/icons';
 
-const STEPS = ['Resized', 'Background removed', 'Cropped', 'Auto-tagged'] as const;
+const STEPS = ['Read and resize', 'Remove background', 'Crop', 'Suggest tags'] as const;
 const SLOT_ORDER: Slot[] = ['top', 'bottom', 'shoes', 'hat', 'bag'];
 const SLOT_TAG: Record<Slot, string> = { top: 'Top', bottom: 'Bottom', shoes: 'Shoes', hat: 'Head wear', bag: 'Bag' };
 const STYLES = ['streetwear', 'minimal', 'classic', 'sporty', 'formal', 'boho'];
@@ -25,6 +25,9 @@ interface Draft {
   image?: string;
   aiTagged: boolean;
   notClothing?: boolean;
+  imageHash?: string;
+  perceptualHash?: string;
+  bgRemoved?: boolean;
 }
 
 function seasonFor(hex: string): string {
@@ -66,6 +69,10 @@ const SAMPLE: Draft = {
 
 export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
   const addItem = useStore((s) => s.addItem);
+  const items = useStore((s) => s.items);
+  const processing = useRef(false);
+  const [queue, setQueue] = useState<Draft[]>([]);
+  const [scanErrors, setScanErrors] = useState<string[]>([]);
   const aiOn = useStore((s) => s.status.ai);
   const fileRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(-1); // -1 idle, 0..4 progress
@@ -98,44 +105,48 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
       }
     }
     setStep(4);
-    return tags;
+    return { ...tags, imageHash: d.imageHash, perceptualHash: d.perceptualHash, bgRemoved: d.bgRemoved };
   };
 
   const toItem = (r: Draft): Item => ({
     id: `scan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     name: r.name, slot: r.slot, color: r.color, colorName: r.colorName, pattern: r.pattern,
-    season: r.season, style: r.style, warmth: r.warmth, imageUrl: r.image,
+    season: r.season, style: r.style, warmth: r.warmth, imageUrl: r.image, imageHash: r.imageHash, perceptualHash: r.perceptualHash,
     rarity: 0, wears: 0, owned: true, addedAt: new Date().toISOString(),
   });
 
   const onFiles = async (files: FileList | null | undefined) => {
-    const list = Array.from(files ?? []).filter((f) => f.type.startsWith('image/'));
-    if (!list.length) return;
-    setDraft(null);
+    const list = Array.from(files ?? []);
+    if (!list.length || processing.current || draft || queue.length) return;
+    processing.current = true;
     setAdded(false);
+    setScanErrors([]);
+    const drafts: Draft[] = [];
+    const errors: string[] = [];
     try {
-      if (list.length === 1) {
-        setDraft(await scanOne(list[0]));
-        return;
+      for (const [index, file] of list.entries()) {
+        setBatch({ done: index, total: list.length });
+        try {
+          drafts.push(await scanOne(file));
+        } catch (error) {
+          errors.push(`${file.name}: ${error instanceof Error ? error.message : 'Could not read the image.'}`);
+        }
       }
-      // Batch mode: digitize a whole pile, auto-add each one.
-      for (let i = 0; i < list.length; i++) {
-        setBatch({ done: i, total: list.length });
-        addItem(toItem(await scanOne(list[i])));
-      }
-      setBatch(null);
-      useStore.getState().showToast(`Added ${list.length} pieces to your Locker`);
-    } catch (e) {
-      console.error(e);
+      setDraft(drafts.shift() ?? null);
+      setQueue(drafts);
+      setScanErrors(errors);
       setStep(-1);
+    } finally {
+      processing.current = false;
       setBatch(null);
-      useStore.getState().showToast("Couldn't read that image. Try a JPEG or PNG.");
     }
   };
 
   // Add clothes from the internet: image link or product page (via /api/import-image).
   const onLink = async (raw: string) => {
-    if (!raw.trim() || importing) return;
+    if (!raw.trim() || processing.current || draft || queue.length) return;
+    processing.current = true;
+    setScanErrors([]);
     setImporting(true);
     setDraft(null);
     setAdded(false);
@@ -147,17 +158,34 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
       setStep(-1);
       useStore.getState().showToast(e instanceof Error && e.message ? e.message : "Couldn't import that link.");
     } finally {
+      processing.current = false;
       setImporting(false);
     }
   };
 
   const edit = (patch: Partial<Draft>) => draft && !added && setDraft({ ...draft, ...patch });
 
+  const finishReview = () => {
+    setDraft(queue[0] ?? null);
+    setQueue(queue.slice(1));
+    setStep(-1);
+    setAdded(false);
+  };
+  const duplicate = draft && items.find((item) => {
+    if (!item.owned) return false;
+    if (draft.imageHash && draft.imageHash === item.imageHash || draft.image && draft.image === item.imageUrl) return true;
+    if (draft.slot !== item.slot || draft.colorName.toLowerCase() !== item.colorName?.toLowerCase()
+      || !draft.perceptualHash || !item.perceptualHash) return false;
+    return [...draft.perceptualHash].filter((bit, index) => bit !== item.perceptualHash?.[index]).length <= 5;
+  });
+  const blocked = Boolean(batch || importing || draft || queue.length);
+
   return (
     <div className="view slide-from-right">
       <button
         className={`dropzone ${dragging ? 'dragging' : ''}`}
-        onClick={() => fileRef.current?.click()}
+        aria-disabled={blocked}
+        onClick={() => { if (!blocked) fileRef.current?.click(); }}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -166,14 +194,14 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);
-          if (Array.from(e.dataTransfer.files).some((f) => f.type.startsWith('image/'))) return void onFiles(e.dataTransfer.files);
+          if (e.dataTransfer.files.length) return void onFiles(e.dataTransfer.files);
           const dropped = linkFromDrop(e.dataTransfer);
           if (dropped) void onLink(dropped);
         }}
       >
         <CameraIcon size={40} />
         <strong>Snap or upload pieces you own.</strong>
-        <span className="hint">Lay it flat or hang it up. Select several photos to scan a whole pile, or drag a photo in from a shop's site.</span>
+        <span className="hint">Use bright, even light and a plain background. Frame one garment per photo. Select several photos to review them as a batch.</span>
       </button>
       <input
         ref={fileRef}
@@ -215,13 +243,13 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
             }}
           />
         </label>
-        <button className="btn" type="submit" disabled={!link.trim() || importing}>
+        <button className="btn" type="submit" disabled={!link.trim() || blocked}>
           {importing ? 'Importing…' : 'Import'}
         </button>
       </form>
 
       <div className="row-between">
-        <button className="link" onClick={() => (setAdded(false), setStep(4), setDraft(SAMPLE))}>
+        <button className="link" disabled={blocked} onClick={() => (setAdded(false), setDraft(SAMPLE))}>
           No photo handy? Try a sample
         </button>
         <button className="link" onClick={onGoStylist}>
@@ -241,12 +269,14 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
       )}
       {step === 1 && <p className="hint">First scan downloads the background-removal model (one time, then cached).</p>}
       {batch && (
-        <p className="hint">
+        <p className="hint" role="status">
           Scanning {batch.done + 1} of {batch.total}…
         </p>
       )}
 
+      {scanErrors.length > 0 && <ul className="scan-errors" aria-label="Images skipped">{scanErrors.map((error, index) => <li key={index}>{error}</li>)}</ul>}
       {draft && (
+
         <div className="result-card pop">
           {draft.image ? (
             <img className="cutout" src={draft.image} alt={draft.name} />
@@ -255,6 +285,9 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
           )}
           <div className="result-body">
             <input className="name-input" value={draft.name} onChange={(e) => edit({ name: e.target.value })} aria-label="Name" />
+            {queue.length > 0 && <p className="hint">{queue.length + 1} images to review</p>}
+            {draft.bgRemoved === false && <p className="hint">Background removal was unavailable. The resized photo is shown.</p>}
+            {duplicate && !added && <p role="status" className="hint">Possible duplicate of {duplicate.name}.</p>}
             {draft.notClothing && <span className="hint">⚠️ This doesn't look like clothing. Add it anyway?</span>}
             <div className="chip-row">
               <button className="tag" onClick={() => edit({ slot: SLOT_ORDER[(SLOT_ORDER.indexOf(draft.slot) + 1) % SLOT_ORDER.length] })} title="Wrong? Tap to change">
@@ -274,14 +307,16 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
             </span>
             <button
               className="btn primary"
-              disabled={added}
+              disabled={added || !draft.name.trim()}
               onClick={() => {
-                addItem(toItem(draft));
-                setAdded(true);
+                addItem(toItem({ ...draft, name: draft.name.trim() }));
+                if (queue.length) finishReview();
+                else setAdded(true);
               }}
             >
-              {added ? 'Added' : 'Add to closet'}
+              {added ? 'Added' : draft.notClothing || duplicate ? 'Add anyway' : 'Add to closet'}
             </button>
+            <button className="btn" onClick={finishReview}>{added ? 'Scan another' : 'Skip image'}</button>
           </div>
         </div>
       )}
