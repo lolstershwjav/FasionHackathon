@@ -18,6 +18,18 @@ npm start                    # API server on :8787 + app on http://localhost:517
 
 Keys are read only by `server/`; the browser never sees them.
 
+## Deploy to GitHub Pages
+
+**Live site:** https://lolstershwjav.github.io/FasionHackathon/
+
+Every push to `main` builds and deploys automatically (`.github/workflows/deploy.yml`). One-time setup: in the repo go to **Settings > Pages** and set **Source** to **GitHub Actions**. You can also redeploy any time from the **Actions** tab ("Deploy to GitHub Pages" > Run workflow).
+
+GitHub Pages only serves static files, so the Pages build runs **without the backend**: simulated try-ons, built-in styling and tagging, and web-link import only for image hosts that allow it. Background removal, weather, the closet and everything else work fully in the browser.
+
+**Optional: real try-ons and AI on the Pages site.** Host `server/` anywhere that runs Node (Render, Railway, Fly.io, a VPS) with `CLOTHSY_API_KEY`, `ANTHROPIC_API_KEY` and `ALLOWED_ORIGINS=https://lolstershwjav.github.io`. Then add a repository variable `API_BASE` (Settings > Secrets and variables > Actions > Variables) set to the server's URL, e.g. `https://fitlocker-api.onrender.com`, and redeploy. Never put API keys in `VITE_*` variables: those end up in the public bundle.
+
+To check a production build locally: `npm run build && npm run preview`.
+
 ## How it works
 
 **Digitizing clothes (Scan tab).** Photo → downscaled → background removed in the browser (`@imgly/background-removal`, model downloads once) → cropped to the garment → Claude vision tags name, category, colour, pattern, season, style and warmth (fallback: colour and shape heuristics) → saved to the Locker as a transparent cutout on this device (IndexedDB). For try-on, the cutout is flattened onto white and uploaded to Clothsy's free image upload, so scanned clothes can be tried on. Several photos at once = batch scan.

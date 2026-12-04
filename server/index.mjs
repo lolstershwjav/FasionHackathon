@@ -21,6 +21,9 @@ const { aiEnabled, styleLook, tagGarment } = await import('./ai.mjs');
 const PORT = Number(process.env.PORT ?? 8787);
 const API_KEY = process.env.CLOTHSY_API_KEY;
 const BASE = process.env.CLOTHSY_BASE_URL ?? 'https://api.clothsyai.fabricvton.com/api/v1';
+// Origins allowed to call this server from another site (e.g. the GitHub Pages build).
+// Comma-separated, e.g. ALLOWED_ORIGINS=https://you.github.io
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 const MAX_UPLOAD = 4 * 1024 * 1024;
 
 if (!API_KEY) console.warn('CLOTHSY_API_KEY is not set: real try-ons are off (the app falls back to the simulated preview).');
@@ -60,6 +63,19 @@ async function upstream(path, init = {}) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
+
+    const origin = req.headers.origin;
+    if (origin && ALLOWED_ORIGINS.includes(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Idempotency-Key');
+      res.setHeader('Access-Control-Expose-Headers', 'X-Image-Url, X-Page-Title');
+    }
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      return res.end();
+    }
 
     // Add clothes from a web link (image URL or product page).
     if (url.pathname === '/api/import-image') return handleImportImage(req, res);

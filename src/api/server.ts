@@ -1,4 +1,5 @@
 /** Browser client for our own backend's non-try-on routes (status + AI). */
+import { apiUrl, HAS_API } from './base';
 import type { Item, Preferences, Selection, StylistLook, Weather } from '../types';
 
 export interface ServerStatus {
@@ -8,8 +9,9 @@ export interface ServerStatus {
 }
 
 export async function fetchStatus(): Promise<ServerStatus> {
+  if (!HAS_API) return { online: false, tryon: false, ai: false };
   try {
-    const r = await fetch('/api/status');
+    const r = await fetch(apiUrl('/api/status'));
     if (!r.ok) throw new Error();
     const j = await r.json();
     return { online: true, tryon: !!j.tryon, ai: !!j.ai };
@@ -19,7 +21,7 @@ export async function fetchStatus(): Promise<ServerStatus> {
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {
-  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch(apiUrl(path), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j?.error?.message ?? j?.error?.code ?? `HTTP ${r.status}`);
   return j as T;

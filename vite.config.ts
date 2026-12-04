@@ -8,6 +8,9 @@ import { handleImportImage } from './server/importImage.mjs';
 // /api/import-image (add clothes from a web link) needs no key, so the dev
 // server answers it directly: `npm run dev` is enough for that feature.
 export default defineConfig({
+  // Relative asset paths, so the build works at any URL (e.g. GitHub Pages'
+  // https://<user>.github.io/<repo>/). Routing is hash-based, so no 404 fallback is needed.
+  base: './',
   plugins: [
     react(),
     {

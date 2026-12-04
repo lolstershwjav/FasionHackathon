@@ -6,6 +6,8 @@
  * the browser read their images' pixels. Falls back to a direct browser fetch
  * when the backend isn't running and the site allows it.
  */
+import { apiUrl, HAS_API } from './base';
+
 export interface ImportedImage {
   blob: Blob;
   imageUrl: string; // public link to the image, kept on the item (Clothsy needs one)
@@ -56,10 +58,12 @@ export async function importFromLink(link: string): Promise<ImportedImage> {
   if (!url) throw new ImportError('invalid_url');
 
   let res: Response | null = null;
-  try {
-    res = await fetch(`/api/import-image?url=${encodeURIComponent(url)}`);
-  } catch {
-    res = null;
+  if (HAS_API) {
+    try {
+      res = await fetch(apiUrl(`/api/import-image?url=${encodeURIComponent(url)}`));
+    } catch {
+      res = null;
+    }
   }
 
   if (res && res.ok && (res.headers.get('content-type') ?? '').startsWith('image/')) {

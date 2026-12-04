@@ -77,7 +77,7 @@ const photoKey = (b: Blob) => {
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, init);
+    res = await fetch(apiUrl(path), init);
   } catch {
     throw new TryOnError('network');
   }
@@ -87,6 +87,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 import { garmentUploadBlob } from '../lib/imaging';
+import { apiUrl } from './base';
 
 // Scanned garments live on this device as data URLs. Clothsy needs a public URL or
 // an uploaded image id, so we upload the cutout (free) and reuse the id for 23 h.
