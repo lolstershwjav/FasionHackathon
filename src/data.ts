@@ -58,7 +58,27 @@ function shop(
   return { id, name, slot, color, rarity, price, store, style, wears: 0, owned: false, pattern: 'Solid', ...extra };
 }
 
-export const SEED_ITEMS: Item[] = [
+const starterPhotos: Record<string, { file: string; name: string; slot: Slot }> = {
+  't-black': { file: 'black-tee.jpg', name: 'Black tee', slot: 'top' },
+  't-white': { file: 'white-oxford.jpg', name: 'White oxford', slot: 'top' },
+  'b-blue': { file: 'blue-jeans.jpg', name: 'Blue jeans', slot: 'bottom' },
+  'b-khaki': { file: 'khaki-chinos.jpg', name: 'Khaki chinos', slot: 'bottom' },
+};
+
+export function isStarterPiece(item: Item) {
+  const photo = starterPhotos[item.id];
+  return item.owned && !!photo && item.name === photo.name && item.slot === photo.slot;
+}
+
+export function withStarterPhotos(items: Item[]): Item[] {
+  return items.map((item) => {
+    if (!isStarterPiece(item) || item.imageUrl) return item;
+    const imageUrl = new URL(`demo/${starterPhotos[item.id].file}`, document.baseURI).href;
+    return { ...item, imageUrl };
+  });
+}
+
+export const SEED_ITEMS: Item[] = withStarterPhotos([
   // Closet: shirts
   own('t-black', 'Black tee', 'top', '#1f1f22', 0, 17, 14, 2),
   own('t-white', 'White oxford', 'top', '#f3f1ea', 0, 45, 9, 5),
@@ -100,7 +120,7 @@ export const SEED_ITEMS: Item[] = [
   shop('shop-10', 'Linen camp shirt', 'top', '#b7c9a8', 0, 36, 'Thread & Co', 'minimal'),
   shop('shop-11', 'Pleated trousers', 'bottom', '#6a6a6a', 1, 64, 'Tailor Row', 'classic'),
   shop('shop-12', 'Chrome cap', 'hat', '#b8bec6', 2, 32, 'Street Supply', 'streetwear'),
-];
+]);
 
 export const STYLES = ['any', 'streetwear', 'minimal', 'classic'] as const;
 export const STORES = Array.from(new Set(SEED_ITEMS.filter((i) => i.store).map((i) => i.store!)));

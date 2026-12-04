@@ -489,3 +489,9 @@ dialog::backdrop { background: rgba(10, 5, 30, 0.65); }
   .ask-box .btn { padding: 0 8px; }
   .photo-actions .btn { padding: 0 4px; }
 }
+
+
+.starter-wardrobe { display: grid; gap: 0.8rem; }
+.starter-wardrobe header { display: grid; gap: 0.3rem; }
+.starter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.65rem; }
+.starter-grid .swatch.photo { aspect-ratio: 1; height: auto; }

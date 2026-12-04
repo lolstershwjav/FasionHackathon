@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { del, get as idbGet, set as idbSet } from 'idb-keyval';
 import type { Item, Outfit, Preferences, Selection, Slot, StylistLook, Weather } from './types';
-import { DEFAULT_SELECTION, OPTIONAL_SLOTS, SEED_ITEMS, SEED_OUTFITS, WEATHER } from './data';
+import { DEFAULT_SELECTION, OPTIONAL_SLOTS, SEED_ITEMS, SEED_OUTFITS, WEATHER, withStarterPhotos } from './data';
 import { colorName, goesWith, lightness } from './lib/color';
 import { clearTryOnCache, friendlyError, requestTryOn, setLiveTryOn, USE_MOCK } from './api/tryon';
 import { fetchStatus, type ServerStatus } from './api/server';
@@ -422,7 +422,12 @@ export const useStore = create<State>()(
     {
       name: 'fitlocker',
       version: 1,
-      onRehydrateStorage: () => (state) => { if (state) state.setSelection(state.selection); },
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        const items = withStarterPhotos(state.items);
+        if (items.some((item, index) => item !== state.items[index])) useStore.setState({ items });
+        state.setSelection(state.selection);
+      },
       storage: createJSONStorage(() => idbStorage),
       // Photos and renders are never persisted: a reload deletes them.
       partialize: (s) => ({ items: s.items, outfits: s.outfits, scannedCount: s.scannedCount, prefs: s.prefs, wearHistory: s.wearHistory }),

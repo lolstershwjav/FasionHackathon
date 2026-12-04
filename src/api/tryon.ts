@@ -174,7 +174,9 @@ export async function requestTryOn(
       if (!job.id) {
         const person = current ? { personImageUrl: current.value }
           : { personImageId: await upload(photoKey, '/api/person-image', req.photo, signal) };
-        const garment = g.imageUrl.startsWith('data:')
+        // Serve bundled photos locally in development and upload the same source in production.
+        const needsUpload = g.imageUrl.startsWith('data:') || new URL(g.imageUrl, document.baseURI).origin === location.origin;
+        const garment = needsUpload
           ? { garmentImageId: await upload(garmentKey, '/api/image', await garmentUploadBlob(g.imageUrl), signal) }
           : { garmentImageUrl: g.imageUrl };
         onStep(`Submitting ${label}`);
