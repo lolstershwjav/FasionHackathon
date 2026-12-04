@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "no_session",
+    "message": "Create a session with POST /api/session first."
+  }
+}

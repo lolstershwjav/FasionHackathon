@@ -37,6 +37,7 @@ const FRIENDLY: Record<string, string> = {
   no_garment_image: 'None of these items has a garment image yet, so they can only be previewed.',
   failed: "The render didn't finish. No credit was used, so feel free to try again.",
   network: "Couldn't reach the try-on service. Is the server running (npm run server)?",
+  tryon_disabled: 'Real try-ons are off on this server (no Clothsy key). The instant preview still works.',
 };
 
 export function friendlyError(e: unknown): string {
@@ -77,7 +78,7 @@ const photoKey = (b: Blob) => {
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(apiUrl(path), init);
+    res = await apiFetch(path, init);
   } catch {
     throw new TryOnError('network');
   }
@@ -87,7 +88,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 import { garmentUploadBlob } from '../lib/imaging';
-import { apiUrl } from './base';
+import { apiFetch } from './base';
 
 // Scanned garments live on this device as data URLs. Clothsy needs a public URL or
 // an uploaded image id, so we upload the cutout (free) and reuse the id for 23 h.
@@ -124,7 +125,8 @@ async function tryOnOnce(person: { id?: string; url?: string }, g: Garment): Pro
       personImageUrl: person.url,
       ...(await garmentRef(g)),
       title: g.title,
-      consent: true,
+      consent: true, // given in the consent dialog, which also confirms...
+      adult: true, // ...the person in the photo is an adult
     }),
   });
   // Docs: most results are ready in under 30 s; poll every 2-3 s, give up after a few minutes.

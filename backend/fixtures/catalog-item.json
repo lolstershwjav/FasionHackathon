@@ -1,0 +1,28 @@
+{
+  "id": "shop-1",
+  "category": "bottom",
+  "name": "Straight-leg jeans",
+  "imageUrl": null,
+  "price": 42,
+  "currency": "USD",
+  "brand": "Depot Basics",
+  "store": "Denim Depot",
+  "url": null,
+  "sizes": [
+    "28",
+    "30",
+    "32",
+    "34",
+    "36"
+  ],
+  "colors": [
+    "Blue"
+  ],
+  "colorHex": "#5577a8",
+  "colorName": "Blue",
+  "style": "streetwear",
+  "rarity": 0,
+  "available": true,
+  "source": "demo",
+  "verifiedAt": null
+}

@@ -1,0 +1,15 @@
+{
+  "style": {
+    "day": "2026-12-03",
+    "used": 1,
+    "bonus": 0,
+    "free": 10,
+    "left": 9
+  },
+  "clothsy": {
+    "day": "2026-12-03",
+    "usedToday": 0,
+    "usedTotal": 0,
+    "dailyLimit": 50
+  }
+}

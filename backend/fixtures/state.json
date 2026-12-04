@@ -1,0 +1,80 @@
+{
+  "items": [
+    {
+      "id": "link-1764700000000",
+      "name": "Linen shirt",
+      "slot": "top",
+      "owned": false,
+      "color": "#9a9a9a",
+      "rarity": 0,
+      "price": 45,
+      "store": "shop.example.com",
+      "imageUrl": "https://shop.example.com/linen.jpg",
+      "wears": 0,
+      "style": "any"
+    },
+    {
+      "id": "t-rust",
+      "name": "Rust knit",
+      "slot": "top",
+      "owned": true,
+      "color": "#b5532c",
+      "colorName": "Rust",
+      "rarity": 1,
+      "price": 60,
+      "wears": 6,
+      "lastWorn": "2026-11-21T10:00:00.000Z",
+      "pattern": "Solid",
+      "style": "classic",
+      "warmth": 2
+    }
+  ],
+  "outfits": [
+    {
+      "id": "o-rainy",
+      "name": "Rainy Tuesday",
+      "selection": {
+        "top": "t-black",
+        "bottom": "b-black",
+        "shoes": "s-hightop",
+        "hat": "h-beanie",
+        "bag": null
+      }
+    }
+  ],
+  "preferences": {
+    "styles": {
+      "classic": 4,
+      "minimal": 1
+    },
+    "stores": {
+      "Thread & Co": 2
+    },
+    "colors": {
+      "Black": 3,
+      "Rust": 2
+    },
+    "prices": [
+      36,
+      58
+    ]
+  },
+  "profile": {
+    "displayName": null,
+    "sizes": {
+      "top": "M",
+      "bottom": "32",
+      "shoes": "10"
+    },
+    "budget": 80
+  },
+  "credits": {
+    "style": {
+      "day": "2026-12-03",
+      "used": 0,
+      "bonus": 0,
+      "free": 10,
+      "left": 10
+    }
+  }
+}

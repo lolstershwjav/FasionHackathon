@@ -1,0 +1,32 @@
+{
+  "reply": "Your rust knit with black jeans and high-tops: warm enough for 48°F and you have not worn the knit in 12 days.",
+  "outfitName": "Cozy Rust",
+  "selection": {
+    "top": "t-rust",
+    "bottom": "b-black",
+    "shoes": "s-hightop",
+    "hat": "h-beanie",
+    "bag": null
+  },
+  "shopPicks": [
+    {
+      "id": "shop-8",
+      "reason": "Goes with your rust knit and black jeans"
+    }
+  ],
+  "inspirationPieces": [
+    {
+      "description": "Chunky rust sweater",
+      "matchedId": "t-rust"
+    }
+  ],
+  "credits": {
+    "style": {
+      "day": "2026-12-03",
+      "used": 1,
+      "bonus": 0,
+      "free": 10,
+      "left": 9
+    }
+  }
+}

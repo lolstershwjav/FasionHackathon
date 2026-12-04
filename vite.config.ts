@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { handleImportImage } from './server/importImage.mjs';
+import { handleImportImage } from './backend/importImage.mjs';
 
-// /api is proxied to the small backend in server/index.mjs, which holds the
+// /api is proxied to the small backend in backend/index.mjs, which holds the
 // Clothsy API key. The browser never sees the key.
 //
 // /api/import-image (add clothes from a web link) needs no key, so the dev

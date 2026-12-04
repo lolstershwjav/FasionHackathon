@@ -1,0 +1,26 @@
+{
+  "id": "p-3fa85f6457b2",
+  "category": "top",
+  "name": "Organic Cotton Crew Tee",
+  "imageUrl": "https://shop.example.com/img/tee.jpg",
+  "price": 28,
+  "currency": "EUR",
+  "brand": "Everyday Co",
+  "store": "Example Shop",
+  "url": "https://shop.example.com/p/organic-tee",
+  "sizes": [
+    "S",
+    "M",
+    "L"
+  ],
+  "colors": [
+    "Navy"
+  ],
+  "colorHex": "#2b3a67",
+  "colorName": "Navy",
+  "style": null,
+  "rarity": 0,
+  "available": true,
+  "source": "verified",
+  "verifiedAt": "2026-12-03T09:30:00.000Z"
+}

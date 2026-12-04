@@ -5,25 +5,32 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "server": "node server/index.mjs",
+    "server": "node backend/index.mjs",
+    "start": "node scripts/dev.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "start": "node server/index.mjs & vite"
+    "test": "node --test backend/test/",
+    "catalog": "node backend/scripts/catalog.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
     "@imgly/background-removal": "^1.7.0",
     "idb-keyval": "^6.3.0",
+    "pg": "^8.23.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zod": "^4.6.7",
     "zustand": "^4.5.5"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.3",
     "typescript": "^5.6.3",
     "vite": "^5.4.10"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

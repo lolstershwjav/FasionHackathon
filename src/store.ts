@@ -1,12 +1,14 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { del, get as idbGet, set as idbSet } from 'idb-keyval';
-import type { Item, Outfit, Preferences, Selection, Slot, StylistLook, Weather } from './types';
+import type { CatalogFreshness, Item, Outfit, Preferences, Selection, Slot, StyleCredits, StylistLook, Weather } from './types';
 import { DEFAULT_SELECTION, OPTIONAL_SLOTS, REQUIRED_SLOTS, SEED_ITEMS, SEED_OUTFITS, WEATHER } from './data';
 import { colorName, goesWith, lightness } from './lib/color';
 import { friendlyError, requestTryOn, setLiveTryOn } from './api/tryon';
 import { fetchStatus, type ServerStatus } from './api/server';
 import { fetchLocalWeather } from './lib/weather';
+import { api, type FeedbackKind } from './api/backend';
+import { startSync, type SyncedData } from './sync';
 
 export const FREE_STYLES_PER_DAY = 10;
 export const PHOTO_TTL_MS = 24 * 3600e3;
@@ -31,8 +33,12 @@ interface State {
   consentOpen: boolean;
   userPhoto: { blob: Blob; url: string; addedAt: number } | null;
   toast: string | null;
+  catalog: CatalogFreshness | null; // null = built-in demo shop (no backend)
 
   init: () => Promise<void>;
+  /** Adopt data loaded from the backend; fixes the current selection if it points at removed items. */
+  replaceData: (d: Partial<SyncedData> & { catalog?: CatalogFreshness; credits?: StyleCredits }) => void;
+  setStyleCredits: (c: StyleCredits) => void;
   select: (slot: Slot, id: string) => void;
   setSelection: (sel: Selection) => void;
   applyLook: (look: Pick<StylistLook, 'selection' | 'outfitName'>) => void;
@@ -45,7 +51,7 @@ interface State {
   addItem: (item: Item) => void;
   removeItem: (id: string) => void;
   addFromLink: (url: string, slot: Slot, name: string, price?: number) => void;
-  learn: (item: Item | null | undefined, weight?: number) => void;
+  learn: (item: Item | null | undefined, weight?: number, kind?: FeedbackKind) => void;
   styleCreditsLeft: () => number;
   useStyleCredit: () => boolean;
   unlockStyles: () => void;
@@ -91,6 +97,7 @@ export const useStore = create<State>()(
       consentOpen: false,
       userPhoto: null,
       toast: null,
+      catalog: null,
 
       init: async () => {
         if (started) return; // StrictMode runs effects twice in dev
@@ -98,6 +105,8 @@ export const useStore = create<State>()(
         const status = await fetchStatus();
         setLiveTryOn(status.tryon);
         set({ status });
+        // Backend up: keep wardrobe/outfits/preferences in its database and use its catalogue.
+        if (status.online) void startSync(useStore).catch((e) => console.warn('Sync failed to start', e));
         const w = await fetchLocalWeather();
         if (w) set({ weather: w });
         // Privacy: the try-on photo auto-deletes after 24 h (Clothsy also drops uploads after 24 h).
@@ -106,6 +115,30 @@ export const useStore = create<State>()(
           if (p && Date.now() - p.addedAt > PHOTO_TTL_MS) get().deleteAllPhotos();
         }, 60e3);
       },
+
+      replaceData: (d) => {
+        const next: Partial<State> = {};
+        if (d.items) next.items = d.items;
+        if (d.outfits) next.outfits = d.outfits;
+        if (d.prefs) next.prefs = d.prefs;
+        if (d.catalog) next.catalog = d.catalog;
+        if (d.credits) next.styleUses = { day: d.credits.day, used: d.credits.used, bonus: d.credits.bonus };
+        set(next);
+        const { items, selection } = get();
+        const has = new Set(items.map((i) => i.id));
+        const fixed = { ...selection };
+        let changed = false;
+        for (const slot of Object.keys(fixed) as Slot[]) {
+          const id = fixed[slot];
+          if (!id || has.has(id)) continue;
+          changed = true;
+          const fallback = has.has(DEFAULT_SELECTION[slot] ?? '') ? DEFAULT_SELECTION[slot] : (items.find((i) => i.owned && i.slot === slot)?.id ?? null);
+          fixed[slot] = OPTIONAL_SLOTS.includes(slot) ? null : fallback;
+        }
+        if (changed) get().setSelection(fixed);
+      },
+
+      setStyleCredits: (c) => set({ styleUses: { day: c.day, used: c.used, bonus: c.bonus } }),
 
       select: (slot, id) => {
         const current = get().selection[slot];
@@ -147,7 +180,7 @@ export const useStore = create<State>()(
         const { outfits, selection, items } = get();
         const n = name?.trim() || `Outfit ${outfits.length + 1}`;
         set({ outfits: [...outfits, { id: `o-${Date.now()}`, name: n, selection: { ...selection } }] });
-        Object.values(selection).forEach((id) => id && get().learn(items.find((i) => i.id === id), 3));
+        Object.values(selection).forEach((id) => id && get().learn(items.find((i) => i.id === id), 3, 'save'));
         get().showToast(`Saved "${n}"`);
       },
 
@@ -165,6 +198,7 @@ export const useStore = create<State>()(
         const now = new Date().toISOString();
         const chosen = new Set(Object.values(selection).filter(Boolean));
         set({ items: items.map((i) => (i.owned && chosen.has(i.id) ? { ...i, wears: i.wears + 1, lastWorn: now } : i)) });
+        if (get().status.online) chosen.forEach((id) => id && void api.feedback(id, 'wear', 1).catch(() => {}));
         get().showToast('Logged today\'s wear. Cost per wear just went down.');
       },
 
@@ -232,8 +266,12 @@ export const useStore = create<State>()(
         get().showToast('Added. Tap "Try this look" to see it on you.');
       },
 
-      learn: (item, weight = 1) => {
+      learn: (item, weight = 1, kind) => {
         if (!item) return;
+        if (get().status.online) {
+          const k: FeedbackKind = kind ?? (weight >= 3 ? 'save' : weight >= 2 ? 'render' : 'tap');
+          void api.feedback(item.id, k, weight).catch(() => {});
+        }
         const p = get().prefs;
         set({
           prefs: {
@@ -256,6 +294,17 @@ export const useStore = create<State>()(
         return true;
       },
       unlockStyles: () => {
+        if (get().status.online) {
+          // Simulated pay-per-suggestion, counted on the server. No payment is taken.
+          void api
+            .unlockCredits()
+            .then((r) => {
+              get().setStyleCredits(r.style);
+              get().showToast('Demo checkout: 10 more styling sessions unlocked (no charge)');
+            })
+            .catch(() => get().showToast("Couldn't unlock right now. Try again."));
+          return;
+        }
         const u = get().styleUses;
         set({ styleUses: { ...u, day: today(), bonus: u.bonus + 10 } });
         get().showToast('Demo checkout: 10 more styling sessions unlocked (no charge)');
@@ -288,7 +337,7 @@ export const useStore = create<State>()(
           );
           // Ignore the result if the user changed the look while it rendered.
           if (JSON.stringify(get().selection) === snapshot) set({ renderedUrl: res.url });
-          garments.forEach((g) => get().learn(items.find((i) => i.id === g.id), 2));
+          garments.forEach((g) => get().learn(items.find((i) => i.id === g.id), 2, 'render'));
           if (res.cached) get().showToast('Loaded from your recent renders (no credit used)');
         } catch (e) {
           set({ renderError: friendlyError(e) });
@@ -306,6 +355,7 @@ export const useStore = create<State>()(
       deleteAllPhotos: () => {
         get().setUserPhoto(null);
         set({ renderedUrl: null, consent: false });
+        if (get().status.online) void api.forgetPhotos().catch(() => {});
         get().showToast('Your photos and renders were deleted');
       },
 

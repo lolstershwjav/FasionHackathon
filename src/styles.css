@@ -433,3 +433,8 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .stat-big { font-size: 24px; font-weight: 900; letter-spacing: -0.02em; }
 .chip .swatch.sm { width: 22px; height: 22px; }
 img.swatch { background: #fff; }
+
+/* Shop: catalogue freshness + selected product link */
+.catalog-freshness { margin: -4px 0 8px; }
+.product-bar { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.product-bar a.btn { text-decoration: none; white-space: nowrap; }

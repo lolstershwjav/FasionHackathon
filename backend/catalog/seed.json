@@ -1,0 +1,612 @@
+{
+  "source": "demo",
+  "note": "Illustrative demo catalogue: stores, brands and prices are made up and there are no product links. Real products are added with `npm run catalog -- import <product-url>` and are labelled verified with the date they were checked.",
+  "updatedAt": "2026-12-03",
+  "products": [
+    {
+      "id": "shop-1",
+      "category": "bottom",
+      "name": "Straight-leg jeans",
+      "imageUrl": null,
+      "price": 42,
+      "currency": "USD",
+      "brand": "Depot Basics",
+      "store": "Denim Depot",
+      "url": null,
+      "sizes": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "Blue"
+      ],
+      "colorHex": "#5577a8",
+      "colorName": "Blue",
+      "style": "streetwear",
+      "rarity": 0
+    },
+    {
+      "id": "shop-2",
+      "category": "bottom",
+      "name": "Wide-leg jeans",
+      "imageUrl": null,
+      "price": 58,
+      "currency": "USD",
+      "brand": "Thread & Co",
+      "store": "Thread & Co",
+      "url": null,
+      "sizes": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "Navy"
+      ],
+      "colorHex": "#2e4870",
+      "colorName": "Navy",
+      "style": "minimal",
+      "rarity": 1
+    },
+    {
+      "id": "shop-3",
+      "category": "bottom",
+      "name": "Raw selvedge jeans",
+      "imageUrl": null,
+      "price": 96,
+      "currency": "USD",
+      "brand": "Indigo Lab",
+      "store": "Indigo Lab",
+      "url": null,
+      "sizes": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "Indigo"
+      ],
+      "colorHex": "#1c2a44",
+      "colorName": "Indigo",
+      "style": "classic",
+      "rarity": 2
+    },
+    {
+      "id": "shop-4",
+      "category": "top",
+      "name": "Boxy graphic tee",
+      "imageUrl": null,
+      "price": 24,
+      "currency": "USD",
+      "brand": "Supply Co",
+      "store": "Street Supply",
+      "url": null,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Cream"
+      ],
+      "colorHex": "#e8e3d3",
+      "colorName": "Cream",
+      "style": "streetwear",
+      "rarity": 0
+    },
+    {
+      "id": "shop-5",
+      "category": "top",
+      "name": "Varsity overshirt",
+      "imageUrl": null,
+      "price": 68,
+      "currency": "USD",
+      "brand": "Supply Co",
+      "store": "Street Supply",
+      "url": null,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Green"
+      ],
+      "colorHex": "#1d3b2a",
+      "colorName": "Green",
+      "style": "streetwear",
+      "rarity": 1
+    },
+    {
+      "id": "shop-6",
+      "category": "shoes",
+      "name": "Chunky runners",
+      "imageUrl": null,
+      "price": 89,
+      "currency": "USD",
+      "brand": "Stride",
+      "store": "Sole Shop",
+      "url": null,
+      "sizes": [
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "colors": [
+        "Grey"
+      ],
+      "colorHex": "#d8d3c8",
+      "colorName": "Grey",
+      "style": "streetwear",
+      "rarity": 1
+    },
+    {
+      "id": "shop-7",
+      "category": "shoes",
+      "name": "Canvas low-tops",
+      "imageUrl": null,
+      "price": 45,
+      "currency": "USD",
+      "brand": "Courtline",
+      "store": "Sole Shop",
+      "url": null,
+      "sizes": [
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "colors": [
+        "Red"
+      ],
+      "colorHex": "#a33a2c",
+      "colorName": "Red",
+      "style": "classic",
+      "rarity": 0
+    },
+    {
+      "id": "shop-8",
+      "category": "hat",
+      "name": "Fisherman beanie",
+      "imageUrl": null,
+      "price": 18,
+      "currency": "USD",
+      "brand": "Thread & Co",
+      "store": "Thread & Co",
+      "url": null,
+      "sizes": [
+        "One size"
+      ],
+      "colors": [
+        "Orange"
+      ],
+      "colorHex": "#c4552c",
+      "colorName": "Orange",
+      "style": "streetwear",
+      "rarity": 0
+    },
+    {
+      "id": "shop-9",
+      "category": "bag",
+      "name": "Mini shoulder bag",
+      "imageUrl": null,
+      "price": 39,
+      "currency": "USD",
+      "brand": "Carry Co",
+      "store": "Carry Co",
+      "url": null,
+      "sizes": [
+        "One size"
+      ],
+      "colors": [
+        "Yellow"
+      ],
+      "colorHex": "#e0b13b",
+      "colorName": "Yellow",
+      "style": "minimal",
+      "rarity": 1
+    },
+    {
+      "id": "shop-10",
+      "category": "top",
+      "name": "Linen camp shirt",
+      "imageUrl": null,
+      "price": 36,
+      "currency": "USD",
+      "brand": "Thread & Co",
+      "store": "Thread & Co",
+      "url": null,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Sage"
+      ],
+      "colorHex": "#b7c9a8",
+      "colorName": "Sage",
+      "style": "minimal",
+      "rarity": 0
+    },
+    {
+      "id": "shop-11",
+      "category": "bottom",
+      "name": "Pleated trousers",
+      "imageUrl": null,
+      "price": 64,
+      "currency": "USD",
+      "brand": "Tailor Row",
+      "store": "Tailor Row",
+      "url": null,
+      "sizes": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "Grey"
+      ],
+      "colorHex": "#6a6a6a",
+      "colorName": "Grey",
+      "style": "classic",
+      "rarity": 1
+    },
+    {
+      "id": "shop-12",
+      "category": "hat",
+      "name": "Chrome cap",
+      "imageUrl": null,
+      "price": 32,
+      "currency": "USD",
+      "brand": "Supply Co",
+      "store": "Street Supply",
+      "url": null,
+      "sizes": [
+        "One size"
+      ],
+      "colors": [
+        "Silver"
+      ],
+      "colorHex": "#b8bec6",
+      "colorName": "Silver",
+      "style": "streetwear",
+      "rarity": 2
+    },
+    {
+      "id": "shop-13",
+      "category": "top",
+      "name": "Heavyweight hoodie",
+      "imageUrl": null,
+      "price": 55,
+      "currency": "USD",
+      "brand": "Supply Co",
+      "store": "Street Supply",
+      "url": null,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Charcoal"
+      ],
+      "colorHex": "#3a3a40",
+      "colorName": "Charcoal",
+      "style": "streetwear",
+      "rarity": 0
+    },
+    {
+      "id": "shop-14",
+      "category": "top",
+      "name": "Merino crewneck",
+      "imageUrl": null,
+      "price": 78,
+      "currency": "USD",
+      "brand": "Tailor Row",
+      "store": "Tailor Row",
+      "url": null,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Burgundy"
+      ],
+      "colorHex": "#7d2e3a",
+      "colorName": "Burgundy",
+      "style": "classic",
+      "rarity": 1
+    },
+    {
+      "id": "shop-15",
+      "category": "top",
+      "name": "Ribbed tank",
+      "imageUrl": null,
+      "price": 16,
+      "currency": "USD",
+      "brand": "Thread & Co",
+      "store": "Thread & Co",
+      "url": null,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "White"
+      ],
+      "colorHex": "#f4f1ea",
+      "colorName": "White",
+      "style": "minimal",
+      "rarity": 0
+    },
+    {
+      "id": "shop-16",
+      "category": "top",
+      "name": "Corduroy overshirt",
+      "imageUrl": null,
+      "price": 62,
+      "currency": "USD",
+      "brand": "Indigo Lab",
+      "store": "Indigo Lab",
+      "url": null,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Brown"
+      ],
+      "colorHex": "#8a5a2b",
+      "colorName": "Brown",
+      "style": "classic",
+      "rarity": 1
+    },
+    {
+      "id": "shop-17",
+      "category": "bottom",
+      "name": "Relaxed chinos",
+      "imageUrl": null,
+      "price": 38,
+      "currency": "USD",
+      "brand": "Depot Basics",
+      "store": "Denim Depot",
+      "url": null,
+      "sizes": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "Khaki"
+      ],
+      "colorHex": "#c9b48a",
+      "colorName": "Khaki",
+      "style": "minimal",
+      "rarity": 0
+    },
+    {
+      "id": "shop-18",
+      "category": "bottom",
+      "name": "Nylon track pants",
+      "imageUrl": null,
+      "price": 44,
+      "currency": "USD",
+      "brand": "Supply Co",
+      "store": "Street Supply",
+      "url": null,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Black"
+      ],
+      "colorHex": "#20242c",
+      "colorName": "Black",
+      "style": "streetwear",
+      "rarity": 0
+    },
+    {
+      "id": "shop-19",
+      "category": "bottom",
+      "name": "Wool trousers",
+      "imageUrl": null,
+      "price": 110,
+      "currency": "USD",
+      "brand": "Tailor Row",
+      "store": "Tailor Row",
+      "url": null,
+      "sizes": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "Navy"
+      ],
+      "colorHex": "#2b2f3a",
+      "colorName": "Navy",
+      "style": "classic",
+      "rarity": 2
+    },
+    {
+      "id": "shop-20",
+      "category": "shoes",
+      "name": "Suede loafers",
+      "imageUrl": null,
+      "price": 120,
+      "currency": "USD",
+      "brand": "Courtline",
+      "store": "Sole Shop",
+      "url": null,
+      "sizes": [
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "colors": [
+        "Brown"
+      ],
+      "colorHex": "#6b4a32",
+      "colorName": "Brown",
+      "style": "classic",
+      "rarity": 2
+    },
+    {
+      "id": "shop-21",
+      "category": "shoes",
+      "name": "Retro court sneakers",
+      "imageUrl": null,
+      "price": 65,
+      "currency": "USD",
+      "brand": "Stride",
+      "store": "Sole Shop",
+      "url": null,
+      "sizes": [
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "colors": [
+        "White"
+      ],
+      "colorHex": "#f2efe6",
+      "colorName": "White",
+      "style": "minimal",
+      "rarity": 0
+    },
+    {
+      "id": "shop-22",
+      "category": "shoes",
+      "name": "Lug-sole boots",
+      "imageUrl": null,
+      "price": 135,
+      "currency": "USD",
+      "brand": "Stride",
+      "store": "Sole Shop",
+      "url": null,
+      "sizes": [
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "colors": [
+        "Black"
+      ],
+      "colorHex": "#1e1e1e",
+      "colorName": "Black",
+      "style": "streetwear",
+      "rarity": 1
+    },
+    {
+      "id": "shop-23",
+      "category": "hat",
+      "name": "Wool bucket hat",
+      "imageUrl": null,
+      "price": 29,
+      "currency": "USD",
+      "brand": "Thread & Co",
+      "store": "Thread & Co",
+      "url": null,
+      "sizes": [
+        "One size"
+      ],
+      "colors": [
+        "Olive"
+      ],
+      "colorHex": "#5a6b4a",
+      "colorName": "Olive",
+      "style": "streetwear",
+      "rarity": 1
+    },
+    {
+      "id": "shop-24",
+      "category": "bag",
+      "name": "Leather tote",
+      "imageUrl": null,
+      "price": 140,
+      "currency": "USD",
+      "brand": "Carry Co",
+      "store": "Carry Co",
+      "url": null,
+      "sizes": [
+        "One size"
+      ],
+      "colors": [
+        "Tan"
+      ],
+      "colorHex": "#7a4a2a",
+      "colorName": "Tan",
+      "style": "classic",
+      "rarity": 2
+    },
+    {
+      "id": "shop-25",
+      "category": "bag",
+      "name": "Rolltop backpack",
+      "imageUrl": null,
+      "price": 85,
+      "currency": "USD",
+      "brand": "Carry Co",
+      "store": "Carry Co",
+      "url": null,
+      "sizes": [
+        "One size"
+      ],
+      "colors": [
+        "Green"
+      ],
+      "colorHex": "#2f3a33",
+      "colorName": "Green",
+      "style": "minimal",
+      "rarity": 1
+    }
+  ]
+}

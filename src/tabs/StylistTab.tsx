@@ -32,6 +32,7 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
   const renderLook = useStore((s) => s.renderLook);
   const useStyleCredit = useStore((s) => s.useStyleCredit);
   const unlockStyles = useStore((s) => s.unlockStyles);
+  const setStyleCredits = useStore((s) => s.setStyleCredits);
   const creditsLeft = useStore((s) => s.styleCreditsLeft());
 
   const [prompt, setPrompt] = useState('');
@@ -51,9 +52,11 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
     const budget = Number(/\$\s?(\d+)/.exec(text)?.[1]) || undefined;
     let look: StylistLook;
     try {
-      look = status.ai
-        ? await aiStyle({ prompt: text, image: turn.inspo, items, weather, preferences: prefs, budget })
-        : ruleStylist(text, items, weather, prefs);
+      if (status.ai) {
+        const { credits, ...ai } = await aiStyle({ prompt: text, image: turn.inspo, items, weather, preferences: prefs, budget });
+        if (credits) setStyleCredits(credits.style); // the server's count is the real one
+        look = ai;
+      } else look = ruleStylist(text, items, weather, prefs);
       applyLook(look);
     } catch (e) {
       // AI hiccup: answer with the built-in stylist instead of failing.

@@ -102,7 +102,6 @@ export const SEED_ITEMS: Item[] = [
 ];
 
 export const STYLES = ['any', 'streetwear', 'minimal', 'classic'] as const;
-export const STORES = Array.from(new Set(SEED_ITEMS.filter((i) => i.store).map((i) => i.store!)));
 
 export const DEFAULT_SELECTION: Selection = {
   top: 't-black',

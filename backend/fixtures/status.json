@@ -1,0 +1,20 @@
+{
+  "tryon": true,
+  "ai": true,
+  "db": "sqlite",
+  "catalog": {
+    "demo": 25,
+    "verified": 0,
+    "oldestVerifiedAt": null,
+    "newestVerifiedAt": null,
+    "label": "Demo catalogue: illustrative prices, no live links"
+  },
+  "credits": {
+    "clothsy": {
+      "day": "2026-12-03",
+      "usedToday": 0,
+      "usedTotal": 0,
+      "dailyLimit": 50
+    }
+  }
+}

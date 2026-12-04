@@ -1,0 +1,27 @@
+# Render blueprint for the FitLocker API (backend/). The frontend stays on GitHub Pages.
+# New > Blueprint > pick this repo. Fill in the secrets when Render asks for them.
+# Render's free disk is wiped on every deploy, so set DATABASE_URL to a Postgres database
+# (Supabase: Project settings > Database > Connection string > "Session pooler" URI).
+services:
+  - type: web
+    name: fitlocker-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node backend/index.mjs
+    healthCheckPath: /api/status
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        sync: false
+      - key: CLOTHSY_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://lolstershwjav.github.io
+      - key: CLOTHSY_DAILY_CREDIT_LIMIT
+        value: "50"
+      - key: CATALOG_ADMIN_TOKEN
+        generateValue: true

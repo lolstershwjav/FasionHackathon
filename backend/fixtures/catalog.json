@@ -1,0 +1,124 @@
+{
+  "items": [
+    {
+      "id": "shop-3",
+      "category": "bottom",
+      "name": "Raw selvedge jeans",
+      "imageUrl": null,
+      "price": 96,
+      "currency": "USD",
+      "brand": "Indigo Lab",
+      "store": "Indigo Lab",
+      "url": null,
+      "sizes": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "Indigo"
+      ],
+      "colorHex": "#1c2a44",
+      "colorName": "Indigo",
+      "style": "classic",
+      "rarity": 2,
+      "available": true,
+      "source": "demo",
+      "verifiedAt": null
+    },
+    {
+      "id": "shop-1",
+      "category": "bottom",
+      "name": "Straight-leg jeans",
+      "imageUrl": null,
+      "price": 42,
+      "currency": "USD",
+      "brand": "Depot Basics",
+      "store": "Denim Depot",
+      "url": null,
+      "sizes": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "Blue"
+      ],
+      "colorHex": "#5577a8",
+      "colorName": "Blue",
+      "style": "streetwear",
+      "rarity": 0,
+      "available": true,
+      "source": "demo",
+      "verifiedAt": null
+    }
+  ],
+  "total": 3,
+  "limit": 2,
+  "offset": 0,
+  "facets": {
+    "categories": [
+      "bag",
+      "bottom",
+      "hat",
+      "shoes",
+      "top"
+    ],
+    "brands": [
+      "Carry Co",
+      "Courtline",
+      "Depot Basics",
+      "Indigo Lab",
+      "Stride",
+      "Supply Co",
+      "Tailor Row",
+      "Thread & Co"
+    ],
+    "stores": [
+      "Carry Co",
+      "Denim Depot",
+      "Indigo Lab",
+      "Sole Shop",
+      "Street Supply",
+      "Tailor Row",
+      "Thread & Co"
+    ],
+    "styles": [
+      "classic",
+      "minimal",
+      "streetwear"
+    ],
+    "colors": [
+      "Black",
+      "Blue",
+      "Brown",
+      "Burgundy",
+      "Charcoal",
+      "Cream",
+      "Green",
+      "Grey",
+      "Indigo",
+      "Khaki",
+      "Navy",
+      "Olive",
+      "Orange",
+      "Red",
+      "Sage",
+      "Silver",
+      "Tan",
+      "White",
+      "Yellow"
+    ]
+  },
+  "freshness": {
+    "demo": 25,
+    "verified": 0,
+    "oldestVerifiedAt": null,
+    "newestVerifiedAt": null,
+    "label": "Demo catalogue: illustrative prices, no live links"
+  }
+}

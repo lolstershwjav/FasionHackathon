@@ -21,7 +21,7 @@ const TIMEOUT_MS = 10_000;
 const MAX_REDIRECTS = 4;
 const IMAGE_TYPES = /^image\/(jpeg|png|webp|gif|avif)$/i;
 
-class ImportError extends Error {
+export class ImportError extends Error {
   constructor(code, status = 400) {
     super(code);
     this.code = code;
@@ -58,7 +58,7 @@ async function assertPublicHost(url) {
 }
 
 /** fetch() that re-checks the host on every redirect hop. */
-async function safeFetch(rawUrl) {
+export async function safeFetch(rawUrl) {
   let url = new URL(rawUrl);
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     await assertPublicHost(url);
@@ -83,7 +83,7 @@ async function safeFetch(rawUrl) {
   throw new ImportError('fetch_failed', 502);
 }
 
-async function readLimited(res, limit) {
+export async function readLimited(res, limit) {
   const declared = Number(res.headers.get('content-length') ?? 0);
   if (declared > limit) throw new ImportError('too_large', 413);
   const chunks = [];
@@ -96,10 +96,10 @@ async function readLimited(res, limit) {
   return Buffer.concat(chunks);
 }
 
-const decodeEntities = (s) =>
+export const decodeEntities = (s) =>
   s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
-function metaContent(html, names) {
+export function metaContent(html, names) {
   for (const name of names) {
     const re = new RegExp(
       `<meta[^>]+(?:property|name)=["']${name}["'][^>]*content=["']([^"']+)["']|<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']${name}["']`,

@@ -21,6 +21,30 @@ export interface Item {
   lastWorn?: string; // ISO date
   addedAt?: string; // ISO date; missing = owned for a long time
   owned: boolean; // true = in closet, false = shop item
+  // Catalogue products (from the backend) also carry:
+  brand?: string;
+  currency?: string; // ISO code, default USD
+  productUrl?: string; // the shop's product page
+  sizes?: string[];
+  source?: 'demo' | 'verified'; // demo = illustrative data, verified = checked against the shop page
+  verifiedAt?: string; // ISO date the price/link was last checked
+}
+
+/** How fresh the shop catalogue is (from the backend). */
+export interface CatalogFreshness {
+  demo: number;
+  verified: number;
+  oldestVerifiedAt: string | null;
+  newestVerifiedAt: string | null;
+  label: string;
+}
+
+export interface StyleCredits {
+  day: string;
+  used: number;
+  bonus: number;
+  free: number;
+  left: number;
 }
 
 export type Selection = Record<Slot, string | null>;

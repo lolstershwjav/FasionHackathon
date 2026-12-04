@@ -1,0 +1,38 @@
+{
+  "sessionId": "5b2f0d4e-0c1a-4f7e-9b1d-2c3e4f5a6b7c",
+  "preferences": {
+    "styles": {
+      "classic": 4,
+      "minimal": 1
+    },
+    "stores": {
+      "Thread & Co": 2
+    },
+    "colors": {
+      "Black": 3,
+      "Rust": 2
+    },
+    "prices": [
+      36,
+      58
+    ]
+  },
+  "profile": {
+    "displayName": null,
+    "sizes": {
+      "top": "M",
+      "bottom": "32",
+      "shoes": "10"
+    },
+    "budget": 80
+  },
+  "credits": {
+    "style": {
+      "day": "2026-12-03",
+      "used": 0,
+      "bonus": 0,
+      "free": 10,
+      "left": 10
+    }
+  }
+}

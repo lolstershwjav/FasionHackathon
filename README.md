@@ -4,19 +4,33 @@ A React + TypeScript build of the FitLocker UI spec: a game-locker style virtual
 
 ## Run it
 
-Needs Node.js 20.12+.
+Needs Node.js 22.13+ (for the built-in SQLite).
 
 ```
 npm install
 cp .env.example .env.local   # add CLOTHSY_API_KEY and ANTHROPIC_API_KEY (both optional)
-npm start                    # API server on :8787 + app on http://localhost:5173
+npm start                    # API server on :8787 + app on http://localhost:5173 (Windows, macOS, Linux)
+npm test                     # backend end-to-end tests (SQLite + Postgres, no keys needed)
 ```
+
+Data is saved to `backend/data/fitlocker.db` (SQLite) with no setup. Set `DATABASE_URL` to use Postgres or Supabase instead. Every setting is described in `.env.example`.
 
 - **No keys:** everything works with simulated try-ons and built-in (rule-based) styling and tagging.
 - **CLOTHSY_API_KEY:** real try-ons switch on automatically. A look renders by chaining: the top on your photo, then the bottom on that result (1 credit per step). Steps are cached for 23 h, so re-rendering is free. Set `VITE_TRYON_MOCK=true` to force simulation while building UI.
 - **ANTHROPIC_API_KEY:** Claude tags scanned clothes and powers the Stylist (outfits, inspiration-photo recreation, shop picks).
 
-Keys are read only by `server/`; the browser never sees them.
+Keys are read only by `backend/`; the browser never sees them.
+
+## Backend
+
+`backend/` is a single Node server with no framework. The full API contract, with an example response for every route, is in **[docs/API.md](docs/API.md)**, and the examples themselves are in `backend/fixtures/`.
+
+- **Persistence.** On first visit the app gets an anonymous session token. Wardrobe, saved outfits and learned preferences sync to the database, so they survive reloads and cleared browser storage. Without a backend (the GitHub Pages build) they stay in the browser's IndexedDB.
+- **Catalogue.** `GET /api/catalog` supports search (`q`) and filters for category, brand, store, colour, style and price range, plus sorting. The seed catalogue is **demo data** and is labelled that way in the Shop tab. To add real products, import product pages from shops you're allowed to use: `npm run catalog -- import <url> [--category top]`. Price, currency, brand, sizes and colours are read from the page, and the product is marked *verified* with that date. `npm run catalog -- verify` re-checks prices and stock, and `npm run catalog -- list` shows what's loaded.
+- **Feedback.** Taps, saves, renders, wears and "View at store" clicks are logged per session (`/api/feedback`).
+- **Try-on jobs.** Every try-on job is recorded. The same photo and garment within 24 h reuse the existing job, so double taps and retries don't spend a second credit. One shared counter tracks Clothsy credits used by the whole team, and `CLOTHSY_DAILY_CREDIT_LIMIT` can cap it. Try-ons are only accepted with consent and confirmation that the person in the photo is an adult.
+- **Stylist credits.** 10 free sessions a day per session, counted on the server. "Unlock 10 more" is a simulated pay-per-suggestion: no payment is taken.
+- **Cleanup.** Every 10 minutes the server forgets expired uploads and renders (Clothsy deletes them after 24 h) and sessions idle for 180 days. "Delete my photos" also clears the session's upload and render records.
 
 ## Deploy to GitHub Pages
 
@@ -26,7 +40,13 @@ Every push to `main` builds and deploys automatically (`.github/workflows/deploy
 
 GitHub Pages only serves static files, so the Pages build runs **without the backend**: simulated try-ons, built-in styling and tagging, and web-link import only for image hosts that allow it. Background removal, weather, the closet and everything else work fully in the browser.
 
-**Optional: real try-ons and AI on the Pages site.** Host `server/` anywhere that runs Node (Render, Railway, Fly.io, a VPS) with `CLOTHSY_API_KEY`, `ANTHROPIC_API_KEY` and `ALLOWED_ORIGINS=https://lolstershwjav.github.io`. Then add a repository variable `API_BASE` (Settings > Secrets and variables > Actions > Variables) set to the server's URL, e.g. `https://fitlocker-api.onrender.com`, and redeploy. Never put API keys in `VITE_*` variables: those end up in the public bundle.
+**Full version (backend + database), about 10 minutes:**
+
+1. **Database:** create a free Supabase project, then copy the Postgres connection string (Project settings > Database > Connection string, "Session pooler").
+2. **API server:** on Render, choose New > Blueprint and pick this repo. `render.yaml` sets up the service. Paste `DATABASE_URL`, `CLOTHSY_API_KEY` and `ANTHROPIC_API_KEY` when asked. Check that `https://<your-service>.onrender.com/api/status` responds.
+3. **Connect the site:** in GitHub, open Settings > Secrets and variables > Actions > Variables and add `API_BASE` = `https://<your-service>.onrender.com`. Re-run the Pages workflow.
+
+Render's free plan sleeps when idle, so the first request after a while takes about 30 s. Never put API keys in `VITE_*` variables: those end up in the public bundle.
 
 To check a production build locally: `npm run build && npm run preview`.
 
@@ -64,9 +84,18 @@ src/
     StatsTab.tsx          most worn + cost per wear, unworn 90 days, delete my photos
   api/importImage.ts      add clothes from a web link (image URL or product page)
   lib/slots.ts            slot keywords, used by Shop search and web-import tagging
-server/index.mjs          Node proxy that holds the keys (Clothsy try-on + routes)
-server/ai.mjs             Claude: garment tagging + stylist (structured outputs)
-server/importImage.mjs    GET /api/import-image: fetches a web image or a page's og:image, safely
+  api/backend.ts          client for sessions, wardrobe, outfits, preferences, feedback, catalogue, credits
+  sync.ts                 keeps wardrobe/outfits/preferences in the backend database
+backend/index.mjs         the API server (routes, sessions, Clothsy proxy, credits, try-on jobs)
+backend/db.mjs            SQLite (default) or Postgres (DATABASE_URL), schema in backend/schema.sql
+backend/catalog.mjs       catalogue search/filters, product-page import and price verification
+backend/userdata.mjs      sessions, wardrobe, outfits, profile, feedback, credits, jobs, cleanup
+backend/ai.mjs            Claude: garment tagging + stylist (structured outputs)
+backend/importImage.mjs   GET /api/import-image: fetches a web image or a page's og:image, safely
+backend/catalog/seed.json demo catalogue (labelled demo)
+backend/fixtures/         example responses for every route (the frontend contract)
+backend/test/             end-to-end API tests
+docs/API.md               API contract
 src/lib/imaging.ts        background removal, crop, cutouts, upload prep
 src/lib/recs.ts           shop ranking, closet-gap score, offline stylist
 src/lib/weather.ts        Open-Meteo live weather + trip forecasts
@@ -84,7 +113,8 @@ The image is fetched by `/api/import-image` (served by both `npm run dev` and `n
 
 ## Still stand-ins
 
-- The shop catalogue is seed data without product photos. Use "+ Try on any product link" in Shop to try real products.
+- The shop catalogue is demo data until real products are imported (`npm run catalog -- import <url>`). It is labelled in the Shop tab. Use "+ Try on any product link" in Shop to try any real product.
 - Seed closet items are colour swatches until you scan your own.
 - Shoes, hats and bags show in the instant preview but aren't sent to Clothsy (top + bottom only).
 - Pay-per-suggestion checkout is a demo (no payment).
+- No accounts: a session is one browser's anonymous profile. Auth and production security hardening are deferred.

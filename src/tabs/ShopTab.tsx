@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Item, Slot } from '../types';
-import { PERSONALIZE_GOAL, STORES, STYLES } from '../data';
+import { PERSONALIZE_GOAL, STYLES } from '../data';
+import { api } from '../api/backend';
 import { useStore } from '../store';
 import { outfitsUnlocked, shopScore } from '../lib/recs';
 import { colorName } from '../lib/color';
@@ -8,8 +9,20 @@ import { SLOT_WORDS } from '../lib/slots';
 import { SearchIcon } from '../components/icons';
 import { ItemCard, Swatch } from '../components/ItemCard';
 
+export function formatPrice(item: Item) {
+  if (item.price == null) return '';
+  const currency = item.currency ?? 'USD';
+  try {
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: item.price % 1 ? 2 : 0 }).format(item.price);
+  } catch {
+    return `${item.price} ${currency}`;
+  }
+}
+
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
 function matches(item: Item, q: string) {
-  const hay = `${item.name} ${item.store ?? ''} ${item.style ?? ''}`.toLowerCase();
+  const hay = `${item.name} ${item.brand ?? ''} ${item.store ?? ''} ${item.style ?? ''}`.toLowerCase();
   return q.split(/\s+/).every((w) => hay.includes(w) || SLOT_WORDS[item.slot].some((s) => s.startsWith(w)));
 }
 
@@ -22,6 +35,8 @@ export function ShopTab({ onGoScan }: { onGoScan: () => void }) {
   const prefs = useStore((s) => s.prefs);
   const learn = useStore((s) => s.learn);
   const addFromLink = useStore((s) => s.addFromLink);
+  const catalog = useStore((s) => s.catalog);
+  const online = useStore((s) => s.status.online);
   const [maxPrice, setMaxPrice] = useState(150);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [colors, setColors] = useState<string[]>([]);
@@ -44,6 +59,28 @@ export function ShopTab({ onGoScan }: { onGoScan: () => void }) {
   const closet = useMemo(() => items.filter((i) => i.owned), [items]);
   const shopItems = useMemo(() => items.filter((i) => !i.owned), [items]);
   const colorOptions = useMemo(() => Array.from(new Set(shopItems.map((i) => colorName(i.color)))).sort(), [shopItems]);
+  const storeOptions = useMemo(() => Array.from(new Set(shopItems.map((i) => i.store).filter((s): s is string => !!s))).sort(), [shopItems]);
+  const selectedProduct = useMemo(
+    () => shopItems.find((i) => i.productUrl && Object.values(selection).includes(i.id)) ?? null,
+    [shopItems, selection],
+  );
+
+  // With the backend, text search runs on the server (name, brand, store, style, colour).
+  const [serverHits, setServerHits] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    if (!online || !catalog || !q) return setServerHits(null);
+    let live = true;
+    const t = setTimeout(() => {
+      api
+        .catalog({ q, limit: 500 })
+        .then((r) => live && setServerHits(new Set(r.items.map((p) => p.id))))
+        .catch(() => live && setServerHits(null));
+    }, 250);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [online, catalog, q]);
 
   const results = useMemo(() => {
     let list = shopItems.map((item) => ({ item, ...shopScore(item, closet, prefs), unlocks: outfitsUnlocked(item, closet) }));
@@ -54,7 +91,7 @@ export function ShopTab({ onGoScan }: { onGoScan: () => void }) {
     if (slots.length) list = list.filter((x) => slots.includes(x.item.slot));
     if (colors.length) list = list.filter((x) => colors.includes(colorName(x.item.color)));
     if (pairsOnly) list = list.filter((x) => x.goes >= 3);
-    if (q) list = list.filter((x) => matches(x.item, q));
+    if (q) list = list.filter((x) => (serverHits && !x.item.id.startsWith('link-') ? serverHits.has(x.item.id) : matches(x.item, q)));
     const by = {
       'for-you': (a: (typeof list)[0], b: (typeof list)[0]) => b.score - a.score,
       unlocks: (a: (typeof list)[0], b: (typeof list)[0]) => b.unlocks - a.unlocks,
@@ -63,7 +100,7 @@ export function ShopTab({ onGoScan }: { onGoScan: () => void }) {
     }[sort];
     if (q || personalized || sort !== 'for-you') list.sort(by);
     return list;
-  }, [shopItems, closet, prefs, under50, maxPrice, style, stores, slots, colors, pairsOnly, q, personalized, sort]);
+  }, [shopItems, closet, prefs, under50, maxPrice, style, stores, slots, colors, pairsOnly, q, personalized, sort, serverHits]);
 
   // The single purchase that adds the most new outfits to the closet.
   const gap = useMemo(
@@ -104,7 +141,7 @@ export function ShopTab({ onGoScan }: { onGoScan: () => void }) {
           <Swatch item={gap.item} />
           <span>
             <span className="eyebrow">Biggest closet gap</span>
-            <strong>{gap.item.name}</strong> · ${gap.item.price}
+            <strong>{gap.item.name}</strong> · {formatPrice(gap.item)}
             <br />
             <span className="hint">
               Unlocks <b>{gap.unlocks} new outfits</b> with clothes you already own. Tap to preview it on you.
@@ -171,7 +208,7 @@ export function ShopTab({ onGoScan }: { onGoScan: () => void }) {
         <div className="filter-panel">
           <span className="eyebrow">Stores</span>
           <div className="chip-row">
-            {STORES.map((s) => {
+            {storeOptions.map((s) => {
               const on = stores.includes(s);
               return (
                 <button
@@ -220,6 +257,32 @@ export function ShopTab({ onGoScan }: { onGoScan: () => void }) {
         <h2 className="view-title">{heading}</h2>
         <span className="hint">{results.length} items</span>
       </div>
+      <p className="hint catalog-freshness">
+        {catalog?.label ?? 'Demo catalogue: illustrative prices, no live links'}
+      </p>
+
+      {selectedProduct && (
+        <div className="filter-panel product-bar">
+          <span>
+            <strong>{selectedProduct.name}</strong> · {formatPrice(selectedProduct)}
+            {selectedProduct.brand ? ` · ${selectedProduct.brand}` : ''}
+            <br />
+            <span className="hint">
+              {selectedProduct.verifiedAt ? `Price checked ${shortDate(selectedProduct.verifiedAt)}` : 'Demo item'}
+              {selectedProduct.sizes?.length ? ` · Sizes ${selectedProduct.sizes.join(', ')}` : ''}
+            </span>
+          </span>
+          <a
+            className="btn primary"
+            href={selectedProduct.productUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => learn(selectedProduct, 2, 'shop_click')}
+          >
+            View at {selectedProduct.store ?? 'store'} ↗
+          </a>
+        </div>
+      )}
 
       <div className="progress-card">
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={PERSONALIZE_GOAL} aria-valuenow={Math.min(scannedCount, PERSONALIZE_GOAL)}>
@@ -256,7 +319,8 @@ export function ShopTab({ onGoScan }: { onGoScan: () => void }) {
               }}
             >
               <span className="price">
-                ${item.price} · {item.store}
+                {formatPrice(item)} · {item.brand && item.brand !== item.store ? `${item.brand}, ` : ''}
+                {item.store}
               </span>
               {showGoes && goes > 0 && <span className="goes-tag">Goes with {goes} of yours</span>}
               {unlocks > 0 && <span className="hint">+{unlocks} outfits</span>}

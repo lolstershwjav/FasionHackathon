@@ -1,6 +1,6 @@
 /** Browser client for our own backend's non-try-on routes (status + AI). */
-import { apiUrl, HAS_API } from './base';
-import type { Item, Preferences, Selection, StylistLook, Weather } from '../types';
+import { apiFetch, apiUrl, HAS_API } from './base';
+import type { Item, Preferences, Selection, StyleCredits, StylistLook, Weather } from '../types';
 
 export interface ServerStatus {
   online: boolean;
@@ -21,7 +21,7 @@ export async function fetchStatus(): Promise<ServerStatus> {
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {
-  const r = await fetch(apiUrl(path), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await apiFetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j?.error?.message ?? j?.error?.code ?? `HTTP ${r.status}`);
   return j as T;
@@ -55,8 +55,8 @@ export async function aiStyle(args: {
   weather: Weather;
   preferences: Preferences;
   budget?: number;
-}): Promise<StylistLook> {
-  const out = await post<Omit<StylistLook, 'source'> & { selection: Selection }>('/api/ai/style', {
+}): Promise<StylistLook & { credits?: { style: StyleCredits } | null }> {
+  const out = await post<Omit<StylistLook, 'source'> & { selection: Selection; credits?: { style: StyleCredits } | null }>('/api/ai/style', {
     prompt: args.prompt,
     image: args.image,
     closet: args.items.filter((i) => i.owned).map(forAi),
