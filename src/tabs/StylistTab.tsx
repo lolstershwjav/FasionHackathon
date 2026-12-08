@@ -43,18 +43,20 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const ask = async (text: string) => {
-    if (busy || (!text.trim() && !inspo)) return;
-    const turn: Turn = { prompt: text.trim() || 'Recreate this look with what I own', inspo: inspo ?? undefined };
+    if (busy || (!text.trim() && !inspo && !anchorItemId)) return;
+    const anchorName = items.find((item) => item.id === anchorItemId)?.name;
+    const request = text.trim() || (inspo ? 'Recreate this look with what I own' : 'Build an outfit around ' + (anchorName ?? 'my selected piece'));
+    const turn: Turn = { prompt: request, inspo: inspo ?? undefined };
     setTurns((t) => [turn, ...t]);
     setPrompt('');
     setInspo(null);
     setBusy(true);
-    const budget = Number(/\$\s?(\d+)/.exec(text)?.[1]) || undefined;
+    const budget = Number(/\$\s?(\d+)/.exec(request)?.[1]) || undefined;
     let look: StylistLook;
     try {
       look = status.ai
-        ? await aiStyle({ prompt: text, image: turn.inspo, items, weather, preferences: prefs, budget, anchorItemId: anchorItemId || undefined })
-        : ruleStylist(text, items, weather, prefs, anchorItemId || undefined);
+        ? await aiStyle({ prompt: request, image: turn.inspo, items, weather, preferences: prefs, budget, anchorItemId: anchorItemId || undefined })
+        : ruleStylist(request, items, weather, prefs, anchorItemId || undefined);
       applyLook(look);
     } catch (e) {
       // AI hiccup: answer with the built-in stylist instead of failing.
@@ -104,7 +106,7 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
           placeholder={inspo ? 'Recreate this with what I own…' : 'Style me for…'}
           aria-label="Ask the stylist"
         />
-        <button className="btn primary" disabled={busy || (!prompt.trim() && !inspo)}>
+        <button className="btn primary" disabled={busy || (!prompt.trim() && !inspo && !anchorItemId)}>
           <SparkleIcon size={18} /> {busy ? 'Styling…' : 'Style me'}
         </button>
         <input
@@ -209,7 +211,7 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
                   </button>
                 </div>
               )}
-              {t.look.accessories?.length > 0 && (
+              {t.look.accessories.length > 0 && (
                 <div className="accessory-picks">
                   <span className="eyebrow">Finish the look · accessories</span>
                   {t.look.accessories.map((a, k) => {
