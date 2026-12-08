@@ -1,0 +1,869 @@
+{
+  "name": "FitLocker Default Test Locker",
+  "version": 1,
+  "total": 95,
+  "counts": {
+    "shirts": 25,
+    "pants": 25,
+    "accessories": 30,
+    "headwear": 15
+  },
+  "note": "Each item has an individual SVG view in its category atlas. Open an item image by appending its fragment id to the atlas URL.",
+  "items": [
+    {
+      "id": "test-shirt-01",
+      "name": "Black Essential Tee",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#24262b",
+      "style": "streetwear",
+      "asset": "shirts.svg#shirt-01"
+    },
+    {
+      "id": "test-shirt-02",
+      "name": "White Boxy Tee",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#f0eee7",
+      "style": "minimal",
+      "asset": "shirts.svg#shirt-02"
+    },
+    {
+      "id": "test-shirt-03",
+      "name": "Navy Oxford Shirt",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#263b5b",
+      "style": "classic",
+      "asset": "shirts.svg#shirt-03"
+    },
+    {
+      "id": "test-shirt-04",
+      "name": "Light Blue Denim Shirt",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#5c7fa4",
+      "style": "classic",
+      "asset": "shirts.svg#shirt-04"
+    },
+    {
+      "id": "test-shirt-05",
+      "name": "Sage Linen Shirt",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#a9b99e",
+      "style": "minimal",
+      "asset": "shirts.svg#shirt-05"
+    },
+    {
+      "id": "test-shirt-06",
+      "name": "Burgundy Polo",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#7e2d43",
+      "style": "classic",
+      "asset": "shirts.svg#shirt-06"
+    },
+    {
+      "id": "test-shirt-07",
+      "name": "Cream Cable Sweater",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#e5d9c5",
+      "style": "classic",
+      "asset": "shirts.svg#shirt-07"
+    },
+    {
+      "id": "test-shirt-08",
+      "name": "Charcoal Hoodie",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#393b40",
+      "style": "streetwear",
+      "asset": "shirts.svg#shirt-08"
+    },
+    {
+      "id": "test-shirt-09",
+      "name": "Olive Utility Overshirt",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#5b6548",
+      "style": "streetwear",
+      "asset": "shirts.svg#shirt-09"
+    },
+    {
+      "id": "test-shirt-10",
+      "name": "Breton Stripe Long Sleeve",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#f0eee6",
+      "style": "classic",
+      "asset": "shirts.svg#shirt-10"
+    },
+    {
+      "id": "test-shirt-11",
+      "name": "Rust Knit Polo",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#ad5c3d",
+      "style": "classic",
+      "asset": "shirts.svg#shirt-11"
+    },
+    {
+      "id": "test-shirt-12",
+      "name": "Lavender Crewneck",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#b9a5d1",
+      "style": "minimal",
+      "asset": "shirts.svg#shirt-12"
+    },
+    {
+      "id": "test-shirt-13",
+      "name": "Vintage Graphic Tee",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#d6d1c5",
+      "style": "streetwear",
+      "asset": "shirts.svg#shirt-13"
+    },
+    {
+      "id": "test-shirt-14",
+      "name": "White Linen Camp Shirt",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#f2ead9",
+      "style": "minimal",
+      "asset": "shirts.svg#shirt-14"
+    },
+    {
+      "id": "test-shirt-15",
+      "name": "Black Turtleneck",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#252428",
+      "style": "minimal",
+      "asset": "shirts.svg#shirt-15"
+    },
+    {
+      "id": "test-shirt-16",
+      "name": "Oatmeal Cardigan",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#cbbda8",
+      "style": "classic",
+      "asset": "shirts.svg#shirt-16"
+    },
+    {
+      "id": "test-shirt-17",
+      "name": "Red Plaid Flannel",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#8d4145",
+      "style": "streetwear",
+      "asset": "shirts.svg#shirt-17"
+    },
+    {
+      "id": "test-shirt-18",
+      "name": "Sky Blue Poplin Shirt",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#9ab9d4",
+      "style": "classic",
+      "asset": "shirts.svg#shirt-18"
+    },
+    {
+      "id": "test-shirt-19",
+      "name": "Mustard Sweater Vest",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#c49a43",
+      "style": "vintage",
+      "asset": "shirts.svg#shirt-19"
+    },
+    {
+      "id": "test-shirt-20",
+      "name": "Forest Green Rugby Shirt",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#294b3d",
+      "style": "sporty",
+      "asset": "shirts.svg#shirt-20"
+    },
+    {
+      "id": "test-shirt-21",
+      "name": "Pink Baby Tee",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#e8b4bf",
+      "style": "minimal",
+      "asset": "shirts.svg#shirt-21"
+    },
+    {
+      "id": "test-shirt-22",
+      "name": "Grey Zip Hoodie",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#777b81",
+      "style": "streetwear",
+      "asset": "shirts.svg#shirt-22"
+    },
+    {
+      "id": "test-shirt-23",
+      "name": "Sand Camp Collar Shirt",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#d5bd96",
+      "style": "minimal",
+      "asset": "shirts.svg#shirt-23"
+    },
+    {
+      "id": "test-shirt-24",
+      "name": "Red Athletic Jersey",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#b52e35",
+      "style": "sporty",
+      "asset": "shirts.svg#shirt-24"
+    },
+    {
+      "id": "test-shirt-25",
+      "name": "Espresso Mockneck Sweater",
+      "category": "shirts",
+      "slot": "top",
+      "color": "#5c4035",
+      "style": "classic",
+      "asset": "shirts.svg#shirt-25"
+    },
+    {
+      "id": "test-pants-01",
+      "name": "Black Straight-Leg Jeans",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#25262a",
+      "style": "streetwear",
+      "asset": "pants.svg#pants-01"
+    },
+    {
+      "id": "test-pants-02",
+      "name": "Indigo Relaxed Jeans",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#3d5e88",
+      "style": "streetwear",
+      "asset": "pants.svg#pants-02"
+    },
+    {
+      "id": "test-pants-03",
+      "name": "Stone Chinos",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#c6b99e",
+      "style": "classic",
+      "asset": "pants.svg#pants-03"
+    },
+    {
+      "id": "test-pants-04",
+      "name": "Olive Cargo Pants",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#596748",
+      "style": "streetwear",
+      "asset": "pants.svg#pants-04"
+    },
+    {
+      "id": "test-pants-05",
+      "name": "Charcoal Tailored Trousers",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#44454a",
+      "style": "formal",
+      "asset": "pants.svg#pants-05"
+    },
+    {
+      "id": "test-pants-06",
+      "name": "Beige Wide-Leg Trousers",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#d9c9aa",
+      "style": "minimal",
+      "asset": "pants.svg#pants-06"
+    },
+    {
+      "id": "test-pants-07",
+      "name": "Navy Track Pants",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#263d5b",
+      "style": "sporty",
+      "asset": "pants.svg#pants-07"
+    },
+    {
+      "id": "test-pants-08",
+      "name": "Heather Grey Joggers",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#96999a",
+      "style": "sporty",
+      "asset": "pants.svg#pants-08"
+    },
+    {
+      "id": "test-pants-09",
+      "name": "Brown Corduroy Pants",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#76513c",
+      "style": "classic",
+      "asset": "pants.svg#pants-09"
+    },
+    {
+      "id": "test-pants-10",
+      "name": "Cream Linen Trousers",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#eee5d3",
+      "style": "minimal",
+      "asset": "pants.svg#pants-10"
+    },
+    {
+      "id": "test-pants-11",
+      "name": "Dark Denim Shorts",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#34465f",
+      "style": "streetwear",
+      "asset": "pants.svg#pants-11"
+    },
+    {
+      "id": "test-pants-12",
+      "name": "Khaki Cargo Shorts",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#b7a477",
+      "style": "streetwear",
+      "asset": "pants.svg#pants-12"
+    },
+    {
+      "id": "test-pants-13",
+      "name": "Black Tailored Shorts",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#292a2e",
+      "style": "minimal",
+      "asset": "pants.svg#pants-13"
+    },
+    {
+      "id": "test-pants-14",
+      "name": "Burgundy Plaid Trousers",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#713b48",
+      "style": "classic",
+      "asset": "pants.svg#pants-14"
+    },
+    {
+      "id": "test-pants-15",
+      "name": "Blue Carpenter Jeans",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#55769a",
+      "style": "streetwear",
+      "asset": "pants.svg#pants-15"
+    },
+    {
+      "id": "test-pants-16",
+      "name": "White Wide-Leg Jeans",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#e8e5dc",
+      "style": "minimal",
+      "asset": "pants.svg#pants-16"
+    },
+    {
+      "id": "test-pants-17",
+      "name": "Plum Track Pants",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#674b68",
+      "style": "sporty",
+      "asset": "pants.svg#pants-17"
+    },
+    {
+      "id": "test-pants-18",
+      "name": "Sage Parachute Pants",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#9aaa8d",
+      "style": "streetwear",
+      "asset": "pants.svg#pants-18"
+    },
+    {
+      "id": "test-pants-19",
+      "name": "Tan Pleated Pants",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#b89a70",
+      "style": "classic",
+      "asset": "pants.svg#pants-19"
+    },
+    {
+      "id": "test-pants-20",
+      "name": "Black Biker Shorts",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#26272b",
+      "style": "sporty",
+      "asset": "pants.svg#pants-20"
+    },
+    {
+      "id": "test-pants-21",
+      "name": "Light Wash Jeans",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#8ba8c1",
+      "style": "streetwear",
+      "asset": "pants.svg#pants-21"
+    },
+    {
+      "id": "test-pants-22",
+      "name": "Espresso Flare Pants",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#543b34",
+      "style": "vintage",
+      "asset": "pants.svg#pants-22"
+    },
+    {
+      "id": "test-pants-23",
+      "name": "Navy Bermuda Shorts",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#2b3c56",
+      "style": "classic",
+      "asset": "pants.svg#pants-23"
+    },
+    {
+      "id": "test-pants-24",
+      "name": "Grey Wool Trousers",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#858384",
+      "style": "formal",
+      "asset": "pants.svg#pants-24"
+    },
+    {
+      "id": "test-pants-25",
+      "name": "Rust Corduroy Pants",
+      "category": "pants",
+      "slot": "bottom",
+      "color": "#a65f40",
+      "style": "vintage",
+      "asset": "pants.svg#pants-25"
+    },
+    {
+      "id": "test-accessory-01",
+      "name": "White Court Sneakers",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#f0eee8",
+      "style": "classic",
+      "asset": "accessories.svg#accessory-01"
+    },
+    {
+      "id": "test-accessory-02",
+      "name": "Black High-Top Sneakers",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#292a2f",
+      "style": "streetwear",
+      "asset": "accessories.svg#accessory-02"
+    },
+    {
+      "id": "test-accessory-03",
+      "name": "Brown Chelsea Boots",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#6c4733",
+      "style": "classic",
+      "asset": "accessories.svg#accessory-03"
+    },
+    {
+      "id": "test-accessory-04",
+      "name": "Black Leather Loafers",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#242428",
+      "style": "formal",
+      "asset": "accessories.svg#accessory-04"
+    },
+    {
+      "id": "test-accessory-05",
+      "name": "Tan Suede Desert Boots",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#bd986d",
+      "style": "classic",
+      "asset": "accessories.svg#accessory-05"
+    },
+    {
+      "id": "test-accessory-06",
+      "name": "Retro Running Sneakers",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#c7c7c1",
+      "style": "sporty",
+      "asset": "accessories.svg#accessory-06"
+    },
+    {
+      "id": "test-accessory-07",
+      "name": "White Leather Trainers",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#eeeae0",
+      "style": "minimal",
+      "asset": "accessories.svg#accessory-07"
+    },
+    {
+      "id": "test-accessory-08",
+      "name": "Burgundy Mary Janes",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#793747",
+      "style": "classic",
+      "asset": "accessories.svg#accessory-08"
+    },
+    {
+      "id": "test-accessory-09",
+      "name": "Black Combat Boots",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#29282a",
+      "style": "streetwear",
+      "asset": "accessories.svg#accessory-09"
+    },
+    {
+      "id": "test-accessory-10",
+      "name": "Canvas Slip-Ons",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#b6a58b",
+      "style": "minimal",
+      "asset": "accessories.svg#accessory-10"
+    },
+    {
+      "id": "test-accessory-11",
+      "name": "Sport Sandals",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#333d43",
+      "style": "sporty",
+      "asset": "accessories.svg#accessory-11"
+    },
+    {
+      "id": "test-accessory-12",
+      "name": "Brown Leather Sandals",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#936746",
+      "style": "boho",
+      "asset": "accessories.svg#accessory-12"
+    },
+    {
+      "id": "test-accessory-13",
+      "name": "Grey Trail Runners",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#777f83",
+      "style": "sporty",
+      "asset": "accessories.svg#accessory-13"
+    },
+    {
+      "id": "test-accessory-14",
+      "name": "Cream Ballet Flats",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#e2d6c5",
+      "style": "minimal",
+      "asset": "accessories.svg#accessory-14"
+    },
+    {
+      "id": "test-accessory-15",
+      "name": "Navy Skate Shoes",
+      "category": "accessories",
+      "slot": "shoes",
+      "color": "#26364d",
+      "style": "streetwear",
+      "asset": "accessories.svg#accessory-15"
+    },
+    {
+      "id": "test-accessory-16",
+      "name": "Natural Canvas Tote",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#d8c8a9",
+      "style": "minimal",
+      "asset": "accessories.svg#accessory-16"
+    },
+    {
+      "id": "test-accessory-17",
+      "name": "Black Crossbody Bag",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#292a2e",
+      "style": "minimal",
+      "asset": "accessories.svg#accessory-17"
+    },
+    {
+      "id": "test-accessory-18",
+      "name": "Olive Everyday Backpack",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#5b6548",
+      "style": "sporty",
+      "asset": "accessories.svg#accessory-18"
+    },
+    {
+      "id": "test-accessory-19",
+      "name": "Cognac Mini Shoulder Bag",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#a36a42",
+      "style": "classic",
+      "asset": "accessories.svg#accessory-19"
+    },
+    {
+      "id": "test-accessory-20",
+      "name": "Woven Market Basket",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#b99b6d",
+      "style": "boho",
+      "asset": "accessories.svg#accessory-20"
+    },
+    {
+      "id": "test-accessory-21",
+      "name": "Black Quilted Shoulder Bag",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#29282b",
+      "style": "classic",
+      "asset": "accessories.svg#accessory-21"
+    },
+    {
+      "id": "test-accessory-22",
+      "name": "Cream Crescent Bag",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#e7dfd0",
+      "style": "minimal",
+      "asset": "accessories.svg#accessory-22"
+    },
+    {
+      "id": "test-accessory-23",
+      "name": "Navy Messenger Bag",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#293c57",
+      "style": "classic",
+      "asset": "accessories.svg#accessory-23"
+    },
+    {
+      "id": "test-accessory-24",
+      "name": "Burgundy Mini Satchel",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#793b4a",
+      "style": "vintage",
+      "asset": "accessories.svg#accessory-24"
+    },
+    {
+      "id": "test-accessory-25",
+      "name": "Chocolate Leather Tote",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#684832",
+      "style": "classic",
+      "asset": "accessories.svg#accessory-25"
+    },
+    {
+      "id": "test-accessory-26",
+      "name": "Silver Metallic Clutch",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#aeb2b6",
+      "style": "formal",
+      "asset": "accessories.svg#accessory-26"
+    },
+    {
+      "id": "test-accessory-27",
+      "name": "Denim Shopper Bag",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#5b7895",
+      "style": "streetwear",
+      "asset": "accessories.svg#accessory-27"
+    },
+    {
+      "id": "test-accessory-28",
+      "name": "Sage Nylon Sling Bag",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#8d9c83",
+      "style": "sporty",
+      "asset": "accessories.svg#accessory-28"
+    },
+    {
+      "id": "test-accessory-29",
+      "name": "Tan Bucket Bag",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#c2a174",
+      "style": "boho",
+      "asset": "accessories.svg#accessory-29"
+    },
+    {
+      "id": "test-accessory-30",
+      "name": "Black Weekender Duffel",
+      "category": "accessories",
+      "slot": "bag",
+      "color": "#303238",
+      "style": "sporty",
+      "asset": "accessories.svg#accessory-30"
+    },
+    {
+      "id": "test-headwear-01",
+      "name": "Black Ribbed Beanie",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#2b2c30",
+      "style": "streetwear",
+      "asset": "headwear.svg#headwear-01"
+    },
+    {
+      "id": "test-headwear-02",
+      "name": "Navy Baseball Cap",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#2b3e5c",
+      "style": "sporty",
+      "asset": "headwear.svg#headwear-02"
+    },
+    {
+      "id": "test-headwear-03",
+      "name": "Beige Bucket Hat",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#d8c5a2",
+      "style": "minimal",
+      "asset": "headwear.svg#headwear-03"
+    },
+    {
+      "id": "test-headwear-04",
+      "name": "Brown Felt Fedora",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#76533c",
+      "style": "classic",
+      "asset": "headwear.svg#headwear-04"
+    },
+    {
+      "id": "test-headwear-05",
+      "name": "Cream Knit Beanie",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#e8dfd0",
+      "style": "minimal",
+      "asset": "headwear.svg#headwear-05"
+    },
+    {
+      "id": "test-headwear-06",
+      "name": "Olive Five-Panel Cap",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#66724f",
+      "style": "streetwear",
+      "asset": "headwear.svg#headwear-06"
+    },
+    {
+      "id": "test-headwear-07",
+      "name": "White Sport Visor",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#eeeae0",
+      "style": "sporty",
+      "asset": "headwear.svg#headwear-07"
+    },
+    {
+      "id": "test-headwear-08",
+      "name": "Red Baseball Cap",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#b83d3c",
+      "style": "streetwear",
+      "asset": "headwear.svg#headwear-08"
+    },
+    {
+      "id": "test-headwear-09",
+      "name": "Charcoal Newsboy Cap",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#45464a",
+      "style": "vintage",
+      "asset": "headwear.svg#headwear-09"
+    },
+    {
+      "id": "test-headwear-10",
+      "name": "Natural Straw Sun Hat",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#c8a66d",
+      "style": "boho",
+      "asset": "headwear.svg#headwear-10"
+    },
+    {
+      "id": "test-headwear-11",
+      "name": "Navy Fisherman Beanie",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#263a57",
+      "style": "classic",
+      "asset": "headwear.svg#headwear-11"
+    },
+    {
+      "id": "test-headwear-12",
+      "name": "Brown Plaid Flat Cap",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#75584a",
+      "style": "classic",
+      "asset": "headwear.svg#headwear-12"
+    },
+    {
+      "id": "test-headwear-13",
+      "name": "Sage Bucket Hat",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#a8b49c",
+      "style": "minimal",
+      "asset": "headwear.svg#headwear-13"
+    },
+    {
+      "id": "test-headwear-14",
+      "name": "Black Wool Beret",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#26262a",
+      "style": "classic",
+      "asset": "headwear.svg#headwear-14"
+    },
+    {
+      "id": "test-headwear-15",
+      "name": "Tan Trucker Cap",
+      "category": "headwear",
+      "slot": "hat",
+      "color": "#c7a77c",
+      "style": "streetwear",
+      "asset": "headwear.svg#headwear-15"
+    }
+  ]
+}
