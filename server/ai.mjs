@@ -220,13 +220,13 @@ export async function styleLook({ prompt, image, closet, shop, weather, preferen
     'reply: 1-3 short, friendly sentences explaining the look. outfitName: 2-3 words.';
 
   const context =
-    'WEATHER: ' + JSON.stringify(weather) + '\\n' +
+    'WEATHER: ' + JSON.stringify(weather) + '\n' +
     'PREFERENCES: ' + JSON.stringify(preferences ?? {}) + '\\n' +
     'AVOID: ' + JSON.stringify(avoid) + '\\n' +
     'ANCHOR ITEM: ' + JSON.stringify(anchor ? compact(anchor) : null) + '\\n' +
     'BUDGET for new items: ' + (budget ? '$' + budget : 'none given') + '\\n' +
     'CLOSET: ' + JSON.stringify(closet.map(compact)) + '\\n' +
-    'SHOP: ' + JSON.stringify(shop.map(compact)) + '\\n\\n' +
+    'SHOP: ' + JSON.stringify(shop.map(compact)) + '\n\n' +
     'REQUEST: ' + (prompt || (image ? 'Recreate this look with what I own.' : 'Style me for today.'));
 
   const content = image ? [imageBlock(image), { type: 'text', text: context }] : [{ type: 'text', text: context }];
