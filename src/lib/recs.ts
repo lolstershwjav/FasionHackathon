@@ -70,43 +70,52 @@ export function ruleStylist(prompt: string, items: Item[], weather: Weather, pre
     if (i.warmth !== undefined) s += 0.5 - Math.abs(i.warmth - (coldOrWet ? 2 : weather.tempF > 78 ? 0 : 1)) * 0.25;
     return s + Math.random() * 0.15; // a little variety on re-ask
   };
-  const best = (slot: Item['slot'], anchorPiece?: Item) => {
+  const best = (slot: Item["slot"], anchorPiece?: Item) => {
     if (anchorPiece?.slot === slot) return anchorPiece;
-    const preferred = closet.filter((i) => i.slot === slot);
-    const candidates = preferred;
+    const candidates = closet.filter((item) => item.slot === slot);
     return candidates
-      .map((i) => ({ i, s: score(i) + (anchorPiece && goesWith(anchorPiece, i) ? 0.8 : 0) }))
-      .sort((a, b) => b.s - a.s)[0]?.i;
+      .map((item) => ({ item, score: score(item) + (anchorPiece && goesWith(anchorPiece, item) ? 0.8 : 0) }))
+      .sort((a, b) => b.score - a.score)[0]?.item;
   };
 
-  const top = best('top', anchor ?? undefined);
-  const bottom = best('bottom', anchor ?? top);
-  const shoes = best('shoes', anchor ?? bottom);
-  const hat = anchor?.slot === 'hat' ? anchor : coldOrWet ? (best('hat', top) ?? null) : null;
-  const bag = anchor?.slot === 'bag' ? anchor : null;
-  const selection: Selection = { top: top?.id ?? null, bottom: bottom?.id ?? null, shoes: shoes?.id ?? null, hat: hat?.id ?? null, bag: bag?.id ?? null };
+  const top = best("top", anchor ?? undefined);
+  const bottom = best("bottom", anchor ?? top);
+  const shoes = best("shoes", anchor ?? bottom);
+  const hat = anchor?.slot === "hat" ? anchor : coldOrWet ? (best("hat", top) ?? null) : null;
+  const bag = anchor?.slot === "bag" ? anchor : null;
+  const selection: Selection = {
+    top: top?.id ?? null,
+    bottom: bottom?.id ?? null,
+    shoes: shoes?.id ?? null,
+    hat: hat?.id ?? null,
+    bag: bag?.id ?? null,
+  };
 
   const picks = shop
-    .filter((i) => !budget || (i.price ?? 0) <= budget)
-    .map((i) => ({ i, ...shopScore(i, closet, prefs), unlocks: outfitsUnlocked(i, closet) }))
+    .filter((item) => !budget || (item.price ?? 0) <= budget)
+    .map((item) => ({ item, ...shopScore(item, closet, prefs), unlocks: outfitsUnlocked(item, closet) }))
     .sort((a, b) => b.unlocks + b.score - (a.unlocks + a.score))
     .slice(0, 2)
-    .map(({ i, unlocks }) => ({ id: i.id, reason: `Unlocks ${unlocks} new outfits with what you own` }));
+    .map(({ item, unlocks }) => ({ id: item.id, reason: "Unlocks " + unlocks + " new outfits with what you own" }));
 
   const why = [
     occ?.note,
-    wantsUnworn ? 'Built around pieces you haven\'t worn lately.' : null,
-    `Works for ${weather.tempF}°F and ${weather.note}.`,
-  ]
-    .filter(Boolean)
-    .join(' ');
+    wantsUnworn ? "Built around pieces you have not worn lately." : null,
+    "Works for " + weather.tempF + "°F and " + weather.note + ".",
+    weather.windMph !== undefined && weather.windMph >= 15 ? "The layers account for the wind." : null,
+  ].filter(Boolean).join(" ");
+  const outfitPieces = [top?.name, bottom?.name, shoes?.name, hat?.name, bag?.name].filter(Boolean);
+  const reply = outfitPieces.length
+    ? outfitPieces.join(", ") + ". " + why
+    : "I could not find a wardrobe combination that respects all your exclusions. Try removing one preference or adding another item.";
+
   return {
-    reply: `${top.name}, ${bottom.name.toLowerCase()} and ${shoes.name.toLowerCase()}${hat ? ` with the ${hat.name.toLowerCase()}` : ''}. ${why}`,
-    outfitName: occ ? prompt.split(/\s+/).slice(0, 3).join(' ') : 'Today\'s pick',
+    reply,
+    outfitName: occ ? prompt.trim().split(" ").slice(0, 3).join(" ") : "Today's pick",
     selection,
     shopPicks: picks,
     inspirationPieces: [],
     accessories: [],
-    source: 'rules',
+    source: "rules",
   };
 }
