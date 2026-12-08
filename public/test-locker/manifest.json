@@ -17,7 +17,7 @@
       "slot": "top",
       "color": "#24262b",
       "style": "streetwear",
-      "asset": "shirts.svg#shirt-01"
+      "imageUrl": "https://images.pexels.com/photos/11735074/pexels-photo-11735074.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-02",
@@ -26,7 +26,7 @@
       "slot": "top",
       "color": "#f0eee7",
       "style": "minimal",
-      "asset": "shirts.svg#shirt-02"
+      "imageUrl": "https://images.pexels.com/photos/5995816/pexels-photo-5995816.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-03",
@@ -35,7 +35,7 @@
       "slot": "top",
       "color": "#263b5b",
       "style": "classic",
-      "asset": "shirts.svg#shirt-03"
+      "imageUrl": "https://images.pexels.com/photos/4646580/pexels-photo-4646580.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-04",
@@ -44,7 +44,7 @@
       "slot": "top",
       "color": "#5c7fa4",
       "style": "classic",
-      "asset": "shirts.svg#shirt-04"
+      "imageUrl": "https://images.pexels.com/photos/2451200/pexels-photo-2451200.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-05",
@@ -53,7 +53,7 @@
       "slot": "top",
       "color": "#a9b99e",
       "style": "minimal",
-      "asset": "shirts.svg#shirt-05"
+      "imageUrl": "https://images.pexels.com/photos/15258903/pexels-photo-15258903.png?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-06",
@@ -62,7 +62,7 @@
       "slot": "top",
       "color": "#7e2d43",
       "style": "classic",
-      "asset": "shirts.svg#shirt-06"
+      "imageUrl": "https://images.pexels.com/photos/15258905/pexels-photo-15258905.png?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-07",
@@ -71,7 +71,7 @@
       "slot": "top",
       "color": "#e5d9c5",
       "style": "classic",
-      "asset": "shirts.svg#shirt-07"
+      "imageUrl": "https://images.pexels.com/photos/38402003/pexels-photo-38402003.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-08",
@@ -80,7 +80,7 @@
       "slot": "top",
       "color": "#393b40",
       "style": "streetwear",
-      "asset": "shirts.svg#shirt-08"
+      "imageUrl": "https://images.pexels.com/photos/8672062/pexels-photo-8672062.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-09",
@@ -89,7 +89,7 @@
       "slot": "top",
       "color": "#5b6548",
       "style": "streetwear",
-      "asset": "shirts.svg#shirt-09"
+      "imageUrl": "https://images.pexels.com/photos/8225750/pexels-photo-8225750.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-10",
@@ -98,7 +98,7 @@
       "slot": "top",
       "color": "#f0eee6",
       "style": "classic",
-      "asset": "shirts.svg#shirt-10"
+      "imageUrl": "https://images.pexels.com/photos/26563051/pexels-photo-26563051.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-11",
@@ -107,7 +107,7 @@
       "slot": "top",
       "color": "#ad5c3d",
       "style": "classic",
-      "asset": "shirts.svg#shirt-11"
+      "imageUrl": "https://images.pexels.com/photos/9007809/pexels-photo-9007809.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-12",
@@ -116,7 +116,7 @@
       "slot": "top",
       "color": "#b9a5d1",
       "style": "minimal",
-      "asset": "shirts.svg#shirt-12"
+      "imageUrl": "https://images.pexels.com/photos/32963961/pexels-photo-32963961.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-13",
@@ -125,7 +125,7 @@
       "slot": "top",
       "color": "#d6d1c5",
       "style": "streetwear",
-      "asset": "shirts.svg#shirt-13"
+      "imageUrl": "https://images.pexels.com/photos/40941965/pexels-photo-40941965.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-14",
@@ -134,7 +134,7 @@
       "slot": "top",
       "color": "#f2ead9",
       "style": "minimal",
-      "asset": "shirts.svg#shirt-14"
+      "imageUrl": "https://images.pexels.com/photos/8089961/pexels-photo-8089961.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-15",
@@ -143,7 +143,7 @@
       "slot": "top",
       "color": "#252428",
       "style": "minimal",
-      "asset": "shirts.svg#shirt-15"
+      "imageUrl": "https://images.pexels.com/photos/9985771/pexels-photo-9985771.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-16",
@@ -152,7 +152,7 @@
       "slot": "top",
       "color": "#cbbda8",
       "style": "classic",
-      "asset": "shirts.svg#shirt-16"
+      "imageUrl": "https://images.pexels.com/photos/806626/pexels-photo-806626.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-17",
@@ -161,7 +161,7 @@
       "slot": "top",
       "color": "#8d4145",
       "style": "streetwear",
-      "asset": "shirts.svg#shirt-17"
+      "imageUrl": "https://images.pexels.com/photos/4429288/pexels-photo-4429288.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-18",
@@ -170,7 +170,7 @@
       "slot": "top",
       "color": "#9ab9d4",
       "style": "classic",
-      "asset": "shirts.svg#shirt-18"
+      "imageUrl": "https://images.pexels.com/photos/9225880/pexels-photo-9225880.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-19",
@@ -179,7 +179,7 @@
       "slot": "top",
       "color": "#c49a43",
       "style": "vintage",
-      "asset": "shirts.svg#shirt-19"
+      "imageUrl": "https://images.pexels.com/photos/8791990/pexels-photo-8791990.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-20",
@@ -188,7 +188,7 @@
       "slot": "top",
       "color": "#294b3d",
       "style": "sporty",
-      "asset": "shirts.svg#shirt-20"
+      "imageUrl": "https://images.pexels.com/photos/6256271/pexels-photo-6256271.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-21",
@@ -197,7 +197,7 @@
       "slot": "top",
       "color": "#e8b4bf",
       "style": "minimal",
-      "asset": "shirts.svg#shirt-21"
+      "imageUrl": "https://images.pexels.com/photos/18739741/pexels-photo-18739741.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-22",
@@ -206,7 +206,7 @@
       "slot": "top",
       "color": "#777b81",
       "style": "streetwear",
-      "asset": "shirts.svg#shirt-22"
+      "imageUrl": "https://images.pexels.com/photos/21849352/pexels-photo-21849352.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-23",
@@ -215,7 +215,7 @@
       "slot": "top",
       "color": "#d5bd96",
       "style": "minimal",
-      "asset": "shirts.svg#shirt-23"
+      "imageUrl": "https://images.pexels.com/photos/4440566/pexels-photo-4440566.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-24",
@@ -224,7 +224,7 @@
       "slot": "top",
       "color": "#b52e35",
       "style": "sporty",
-      "asset": "shirts.svg#shirt-24"
+      "imageUrl": "https://images.pexels.com/photos/18186106/pexels-photo-18186106.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-shirt-25",
@@ -233,7 +233,7 @@
       "slot": "top",
       "color": "#5c4035",
       "style": "classic",
-      "asset": "shirts.svg#shirt-25"
+      "imageUrl": "https://images.pexels.com/photos/18186105/pexels-photo-18186105.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-01",
@@ -242,7 +242,7 @@
       "slot": "bottom",
       "color": "#25262a",
       "style": "streetwear",
-      "asset": "pants.svg#pants-01"
+      "imageUrl": "https://images.pexels.com/photos/10133278/pexels-photo-10133278.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-02",
@@ -251,7 +251,7 @@
       "slot": "bottom",
       "color": "#3d5e88",
       "style": "streetwear",
-      "asset": "pants.svg#pants-02"
+      "imageUrl": "https://images.pexels.com/photos/6764142/pexels-photo-6764142.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-03",
@@ -260,7 +260,7 @@
       "slot": "bottom",
       "color": "#c6b99e",
       "style": "classic",
-      "asset": "pants.svg#pants-03"
+      "imageUrl": "https://images.pexels.com/photos/1082526/pexels-photo-1082526.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-04",
@@ -269,7 +269,7 @@
       "slot": "bottom",
       "color": "#596748",
       "style": "streetwear",
-      "asset": "pants.svg#pants-04"
+      "imageUrl": "https://images.pexels.com/photos/10133275/pexels-photo-10133275.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-05",
@@ -278,7 +278,7 @@
       "slot": "bottom",
       "color": "#44454a",
       "style": "formal",
-      "asset": "pants.svg#pants-05"
+      "imageUrl": "https://images.pexels.com/photos/17265364/pexels-photo-17265364.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-06",
@@ -287,7 +287,7 @@
       "slot": "bottom",
       "color": "#d9c9aa",
       "style": "minimal",
-      "asset": "pants.svg#pants-06"
+      "imageUrl": "https://images.pexels.com/photos/19203164/pexels-photo-19203164.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-07",
@@ -296,7 +296,7 @@
       "slot": "bottom",
       "color": "#263d5b",
       "style": "sporty",
-      "asset": "pants.svg#pants-07"
+      "imageUrl": "https://images.pexels.com/photos/10133273/pexels-photo-10133273.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-08",
@@ -305,7 +305,7 @@
       "slot": "bottom",
       "color": "#96999a",
       "style": "sporty",
-      "asset": "pants.svg#pants-08"
+      "imageUrl": "https://images.pexels.com/photos/2129970/pexels-photo-2129970.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-09",
@@ -314,7 +314,7 @@
       "slot": "bottom",
       "color": "#76513c",
       "style": "classic",
-      "asset": "pants.svg#pants-09"
+      "imageUrl": "https://images.pexels.com/photos/6764133/pexels-photo-6764133.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-10",
@@ -323,7 +323,7 @@
       "slot": "bottom",
       "color": "#eee5d3",
       "style": "minimal",
-      "asset": "pants.svg#pants-10"
+      "imageUrl": "https://images.pexels.com/photos/10133274/pexels-photo-10133274.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-11",
@@ -332,7 +332,7 @@
       "slot": "bottom",
       "color": "#34465f",
       "style": "streetwear",
-      "asset": "pants.svg#pants-11"
+      "imageUrl": "https://images.pexels.com/photos/16390573/pexels-photo-16390573.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-12",
@@ -341,7 +341,7 @@
       "slot": "bottom",
       "color": "#b7a477",
       "style": "streetwear",
-      "asset": "pants.svg#pants-12"
+      "imageUrl": "https://images.pexels.com/photos/36158507/pexels-photo-36158507.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-13",
@@ -350,7 +350,7 @@
       "slot": "bottom",
       "color": "#292a2e",
       "style": "minimal",
-      "asset": "pants.svg#pants-13"
+      "imageUrl": "https://images.pexels.com/photos/35704876/pexels-photo-35704876.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-14",
@@ -359,7 +359,7 @@
       "slot": "bottom",
       "color": "#713b48",
       "style": "classic",
-      "asset": "pants.svg#pants-14"
+      "imageUrl": "https://images.pexels.com/photos/1365363/pexels-photo-1365363.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-15",
@@ -368,7 +368,7 @@
       "slot": "bottom",
       "color": "#55769a",
       "style": "streetwear",
-      "asset": "pants.svg#pants-15"
+      "imageUrl": "https://images.pexels.com/photos/36195132/pexels-photo-36195132.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-16",
@@ -377,7 +377,7 @@
       "slot": "bottom",
       "color": "#e8e5dc",
       "style": "minimal",
-      "asset": "pants.svg#pants-16"
+      "imageUrl": "https://images.pexels.com/photos/20207656/pexels-photo-20207656.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-17",
@@ -386,7 +386,7 @@
       "slot": "bottom",
       "color": "#674b68",
       "style": "sporty",
-      "asset": "pants.svg#pants-17"
+      "imageUrl": "https://images.pexels.com/photos/16390578/pexels-photo-16390578.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-18",
@@ -395,7 +395,7 @@
       "slot": "bottom",
       "color": "#9aaa8d",
       "style": "streetwear",
-      "asset": "pants.svg#pants-18"
+      "imageUrl": "https://images.pexels.com/photos/30298204/pexels-photo-30298204.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-19",
@@ -404,7 +404,7 @@
       "slot": "bottom",
       "color": "#b89a70",
       "style": "classic",
-      "asset": "pants.svg#pants-19"
+      "imageUrl": "https://images.pexels.com/photos/2343661/pexels-photo-2343661.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-20",
@@ -413,7 +413,7 @@
       "slot": "bottom",
       "color": "#26272b",
       "style": "sporty",
-      "asset": "pants.svg#pants-20"
+      "imageUrl": "https://images.pexels.com/photos/10216024/pexels-photo-10216024.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-21",
@@ -422,7 +422,7 @@
       "slot": "bottom",
       "color": "#8ba8c1",
       "style": "streetwear",
-      "asset": "pants.svg#pants-21"
+      "imageUrl": "https://images.pexels.com/photos/4546763/pexels-photo-4546763.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-22",
@@ -431,7 +431,7 @@
       "slot": "bottom",
       "color": "#543b34",
       "style": "vintage",
-      "asset": "pants.svg#pants-22"
+      "imageUrl": "https://images.pexels.com/photos/17720474/pexels-photo-17720474.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-23",
@@ -440,7 +440,7 @@
       "slot": "bottom",
       "color": "#2b3c56",
       "style": "classic",
-      "asset": "pants.svg#pants-23"
+      "imageUrl": "https://images.pexels.com/photos/10341113/pexels-photo-10341113.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-24",
@@ -449,7 +449,7 @@
       "slot": "bottom",
       "color": "#858384",
       "style": "formal",
-      "asset": "pants.svg#pants-24"
+      "imageUrl": "https://images.pexels.com/photos/9464625/pexels-photo-9464625.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-pants-25",
@@ -458,7 +458,7 @@
       "slot": "bottom",
       "color": "#a65f40",
       "style": "vintage",
-      "asset": "pants.svg#pants-25"
+      "imageUrl": "https://images.pexels.com/photos/27467738/pexels-photo-27467738.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-01",
@@ -467,7 +467,7 @@
       "slot": "shoes",
       "color": "#f0eee8",
       "style": "classic",
-      "asset": "accessories.svg#accessory-01"
+      "imageUrl": "https://images.pexels.com/photos/17695225/pexels-photo-17695225.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-02",
@@ -476,7 +476,7 @@
       "slot": "shoes",
       "color": "#292a2f",
       "style": "streetwear",
-      "asset": "accessories.svg#accessory-02"
+      "imageUrl": "https://images.pexels.com/photos/1027130/pexels-photo-1027130.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-03",
@@ -485,7 +485,7 @@
       "slot": "shoes",
       "color": "#6c4733",
       "style": "classic",
-      "asset": "accessories.svg#accessory-03"
+      "imageUrl": "https://images.pexels.com/photos/6961151/pexels-photo-6961151.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-04",
@@ -494,7 +494,7 @@
       "slot": "shoes",
       "color": "#242428",
       "style": "formal",
-      "asset": "accessories.svg#accessory-04"
+      "imageUrl": "https://images.pexels.com/photos/7857501/pexels-photo-7857501.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-05",
@@ -503,7 +503,7 @@
       "slot": "shoes",
       "color": "#bd986d",
       "style": "classic",
-      "asset": "accessories.svg#accessory-05"
+      "imageUrl": "https://images.pexels.com/photos/36055201/pexels-photo-36055201.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-06",
@@ -512,7 +512,7 @@
       "slot": "shoes",
       "color": "#c7c7c1",
       "style": "sporty",
-      "asset": "accessories.svg#accessory-06"
+      "imageUrl": "https://images.pexels.com/photos/38914242/pexels-photo-38914242.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-07",
@@ -521,7 +521,7 @@
       "slot": "shoes",
       "color": "#eeeae0",
       "style": "minimal",
-      "asset": "accessories.svg#accessory-07"
+      "imageUrl": "https://images.pexels.com/photos/37510228/pexels-photo-37510228.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-08",
@@ -530,7 +530,7 @@
       "slot": "shoes",
       "color": "#793747",
       "style": "classic",
-      "asset": "accessories.svg#accessory-08"
+      "imageUrl": "https://images.pexels.com/photos/37813631/pexels-photo-37813631.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-09",
@@ -539,7 +539,7 @@
       "slot": "shoes",
       "color": "#29282a",
       "style": "streetwear",
-      "asset": "accessories.svg#accessory-09"
+      "imageUrl": "https://images.pexels.com/photos/34003822/pexels-photo-34003822.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-10",
@@ -548,7 +548,7 @@
       "slot": "shoes",
       "color": "#b6a58b",
       "style": "minimal",
-      "asset": "accessories.svg#accessory-10"
+      "imageUrl": "https://images.pexels.com/photos/10352336/pexels-photo-10352336.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-11",
@@ -557,7 +557,7 @@
       "slot": "shoes",
       "color": "#333d43",
       "style": "sporty",
-      "asset": "accessories.svg#accessory-11"
+      "imageUrl": "https://images.pexels.com/photos/8079829/pexels-photo-8079829.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-12",
@@ -566,7 +566,7 @@
       "slot": "shoes",
       "color": "#936746",
       "style": "boho",
-      "asset": "accessories.svg#accessory-12"
+      "imageUrl": "https://images.pexels.com/photos/26861949/pexels-photo-26861949.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-13",
@@ -575,7 +575,7 @@
       "slot": "shoes",
       "color": "#777f83",
       "style": "sporty",
-      "asset": "accessories.svg#accessory-13"
+      "imageUrl": "https://images.pexels.com/photos/20942797/pexels-photo-20942797.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-14",
@@ -584,7 +584,7 @@
       "slot": "shoes",
       "color": "#e2d6c5",
       "style": "minimal",
-      "asset": "accessories.svg#accessory-14"
+      "imageUrl": "https://images.pexels.com/photos/19166246/pexels-photo-19166246.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-15",
@@ -593,7 +593,7 @@
       "slot": "shoes",
       "color": "#26364d",
       "style": "streetwear",
-      "asset": "accessories.svg#accessory-15"
+      "imageUrl": "https://images.pexels.com/photos/36506070/pexels-photo-36506070.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-16",
@@ -602,7 +602,7 @@
       "slot": "bag",
       "color": "#d8c8a9",
       "style": "minimal",
-      "asset": "accessories.svg#accessory-16"
+      "imageUrl": "https://images.pexels.com/photos/5352628/pexels-photo-5352628.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-17",
@@ -611,7 +611,7 @@
       "slot": "bag",
       "color": "#292a2e",
       "style": "minimal",
-      "asset": "accessories.svg#accessory-17"
+      "imageUrl": "https://images.pexels.com/photos/7953286/pexels-photo-7953286.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-18",
@@ -620,7 +620,7 @@
       "slot": "bag",
       "color": "#5b6548",
       "style": "sporty",
-      "asset": "accessories.svg#accessory-18"
+      "imageUrl": "https://images.pexels.com/photos/22432991/pexels-photo-22432991.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-19",
@@ -629,7 +629,7 @@
       "slot": "bag",
       "color": "#a36a42",
       "style": "classic",
-      "asset": "accessories.svg#accessory-19"
+      "imageUrl": "https://images.pexels.com/photos/9327162/pexels-photo-9327162.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-20",
@@ -638,7 +638,7 @@
       "slot": "bag",
       "color": "#b99b6d",
       "style": "boho",
-      "asset": "accessories.svg#accessory-20"
+      "imageUrl": "https://images.pexels.com/photos/22434759/pexels-photo-22434759.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-21",
@@ -647,7 +647,7 @@
       "slot": "bag",
       "color": "#29282b",
       "style": "classic",
-      "asset": "accessories.svg#accessory-21"
+      "imageUrl": "https://images.pexels.com/photos/35666033/pexels-photo-35666033.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-22",
@@ -656,7 +656,7 @@
       "slot": "bag",
       "color": "#e7dfd0",
       "style": "minimal",
-      "asset": "accessories.svg#accessory-22"
+      "imageUrl": "https://images.pexels.com/photos/8989582/pexels-photo-8989582.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-23",
@@ -665,7 +665,7 @@
       "slot": "bag",
       "color": "#293c57",
       "style": "classic",
-      "asset": "accessories.svg#accessory-23"
+      "imageUrl": "https://images.pexels.com/photos/21897147/pexels-photo-21897147.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-24",
@@ -674,7 +674,7 @@
       "slot": "bag",
       "color": "#793b4a",
       "style": "vintage",
-      "asset": "accessories.svg#accessory-24"
+      "imageUrl": "https://images.pexels.com/photos/21897141/pexels-photo-21897141.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-25",
@@ -683,7 +683,7 @@
       "slot": "bag",
       "color": "#684832",
       "style": "classic",
-      "asset": "accessories.svg#accessory-25"
+      "imageUrl": "https://images.pexels.com/photos/21897312/pexels-photo-21897312.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-26",
@@ -692,7 +692,7 @@
       "slot": "bag",
       "color": "#aeb2b6",
       "style": "formal",
-      "asset": "accessories.svg#accessory-26"
+      "imageUrl": "https://images.pexels.com/photos/23223830/pexels-photo-23223830.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-27",
@@ -701,7 +701,7 @@
       "slot": "bag",
       "color": "#5b7895",
       "style": "streetwear",
-      "asset": "accessories.svg#accessory-27"
+      "imageUrl": "https://images.pexels.com/photos/21897118/pexels-photo-21897118.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-28",
@@ -710,7 +710,7 @@
       "slot": "bag",
       "color": "#8d9c83",
       "style": "sporty",
-      "asset": "accessories.svg#accessory-28"
+      "imageUrl": "https://images.pexels.com/photos/21897146/pexels-photo-21897146.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-29",
@@ -719,7 +719,7 @@
       "slot": "bag",
       "color": "#c2a174",
       "style": "boho",
-      "asset": "accessories.svg#accessory-29"
+      "imageUrl": "https://images.pexels.com/photos/18601568/pexels-photo-18601568.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-accessory-30",
@@ -728,7 +728,7 @@
       "slot": "bag",
       "color": "#303238",
       "style": "sporty",
-      "asset": "accessories.svg#accessory-30"
+      "imageUrl": "https://images.pexels.com/photos/8335273/pexels-photo-8335273.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-01",
@@ -737,7 +737,7 @@
       "slot": "hat",
       "color": "#2b2c30",
       "style": "streetwear",
-      "asset": "headwear.svg#headwear-01"
+      "imageUrl": "https://images.pexels.com/photos/185765/pexels-photo-185765.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-02",
@@ -746,7 +746,7 @@
       "slot": "hat",
       "color": "#2b3e5c",
       "style": "sporty",
-      "asset": "headwear.svg#headwear-02"
+      "imageUrl": "https://images.pexels.com/photos/19272485/pexels-photo-19272485.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-03",
@@ -755,7 +755,7 @@
       "slot": "hat",
       "color": "#d8c5a2",
       "style": "minimal",
-      "asset": "headwear.svg#headwear-03"
+      "imageUrl": "https://images.pexels.com/photos/36755672/pexels-photo-36755672.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-04",
@@ -764,7 +764,7 @@
       "slot": "hat",
       "color": "#76533c",
       "style": "classic",
-      "asset": "headwear.svg#headwear-04"
+      "imageUrl": "https://images.pexels.com/photos/15227090/pexels-photo-15227090.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-05",
@@ -773,7 +773,7 @@
       "slot": "hat",
       "color": "#e8dfd0",
       "style": "minimal",
-      "asset": "headwear.svg#headwear-05"
+      "imageUrl": "https://images.pexels.com/photos/211048/pexels-photo-211048.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-06",
@@ -782,7 +782,7 @@
       "slot": "hat",
       "color": "#66724f",
       "style": "streetwear",
-      "asset": "headwear.svg#headwear-06"
+      "imageUrl": "https://images.pexels.com/photos/5699094/pexels-photo-5699094.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-07",
@@ -791,7 +791,7 @@
       "slot": "hat",
       "color": "#eeeae0",
       "style": "sporty",
-      "asset": "headwear.svg#headwear-07"
+      "imageUrl": "https://images.pexels.com/photos/19629907/pexels-photo-19629907.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-08",
@@ -800,7 +800,7 @@
       "slot": "hat",
       "color": "#b83d3c",
       "style": "streetwear",
-      "asset": "headwear.svg#headwear-08"
+      "imageUrl": "https://images.pexels.com/photos/936038/pexels-photo-936038.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-09",
@@ -809,7 +809,7 @@
       "slot": "hat",
       "color": "#45464a",
       "style": "vintage",
-      "asset": "headwear.svg#headwear-09"
+      "imageUrl": "https://images.pexels.com/photos/40407657/pexels-photo-40407657.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-10",
@@ -818,7 +818,7 @@
       "slot": "hat",
       "color": "#c8a66d",
       "style": "boho",
-      "asset": "headwear.svg#headwear-10"
+      "imageUrl": "https://images.pexels.com/photos/16766943/pexels-photo-16766943.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-11",
@@ -827,7 +827,7 @@
       "slot": "hat",
       "color": "#263a57",
       "style": "classic",
-      "asset": "headwear.svg#headwear-11"
+      "imageUrl": "https://images.pexels.com/photos/6069956/pexels-photo-6069956.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-12",
@@ -836,7 +836,7 @@
       "slot": "hat",
       "color": "#75584a",
       "style": "classic",
-      "asset": "headwear.svg#headwear-12"
+      "imageUrl": "https://images.pexels.com/photos/5699017/pexels-photo-5699017.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-13",
@@ -845,7 +845,7 @@
       "slot": "hat",
       "color": "#a8b49c",
       "style": "minimal",
-      "asset": "headwear.svg#headwear-13"
+      "imageUrl": "https://images.pexels.com/photos/12551957/pexels-photo-12551957.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-14",
@@ -854,7 +854,7 @@
       "slot": "hat",
       "color": "#26262a",
       "style": "classic",
-      "asset": "headwear.svg#headwear-14"
+      "imageUrl": "https://images.pexels.com/photos/5699053/pexels-photo-5699053.jpeg?auto=compress&cs=tinysrgb&w=640"
     },
     {
       "id": "test-headwear-15",
@@ -863,7 +863,10 @@
       "slot": "hat",
       "color": "#c7a77c",
       "style": "streetwear",
-      "asset": "headwear.svg#headwear-15"
+      "imageUrl": "https://images.pexels.com/photos/5699056/pexels-photo-5699056.jpeg?auto=compress&cs=tinysrgb&w=640"
     }
-  ]
+  ],
+  "imageSource": "Pexels",
+  "imageLicense": "Pexels License — free use; attribution appreciated",
+  "imageNotes": "Real stock photographs, not illustrations. Photos are served from the Pexels CDN. Some are lifestyle photographs showing garments worn by models; others are product/flat-lay images."
 }
