@@ -79,12 +79,12 @@ export function ruleStylist(prompt: string, items: Item[], weather: Weather, pre
       .sort((a, b) => b.s - a.s)[0]?.i;
   };
 
-  const top = best('top', anchor ?? undefined) ?? allCloset.find((i) => i.slot === 'top')!;
-  const bottom = best('bottom', anchor ?? top) ?? allCloset.find((i) => i.slot === 'bottom')!;
-  const shoes = best('shoes', anchor ?? bottom) ?? allCloset.find((i) => i.slot === 'shoes')!;
+  const top = best('top', anchor ?? undefined);
+  const bottom = best('bottom', anchor ?? top);
+  const shoes = best('shoes', anchor ?? bottom);
   const hat = anchor?.slot === 'hat' ? anchor : coldOrWet ? (best('hat', top) ?? null) : null;
   const bag = anchor?.slot === 'bag' ? anchor : null;
-  const selection: Selection = { top: top.id, bottom: bottom.id, shoes: shoes.id, hat: hat?.id ?? null, bag: bag?.id ?? null };
+  const selection: Selection = { top: top?.id ?? null, bottom: bottom?.id ?? null, shoes: shoes?.id ?? null, hat: hat?.id ?? null, bag: bag?.id ?? null };
 
   const picks = shop
     .filter((i) => !budget || (i.price ?? 0) <= budget)
