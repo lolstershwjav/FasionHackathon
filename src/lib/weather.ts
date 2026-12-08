@@ -24,7 +24,7 @@ async function forecast(lat: number, lon: number, days = 1) {
   const u =
     `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}` +
     `&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max` +
-    `&temperature_unit=fahrenheit&forecast_days=${Math.min(16, Math.max(1, days))}&timezone=auto`;
+    `&temperature_unit=fahrenheit&wind_speed_unit=mph&forecast_days=${Math.min(16, Math.max(1, days))}&timezone=auto`;
   const r = await fetch(u, { signal: AbortSignal.timeout(7000) });
   if (!r.ok) throw new Error('weather');
   return r.json();
