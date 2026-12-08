@@ -255,11 +255,13 @@ export async function styleLook({ prompt, image, closet, shop, weather, preferen
     shopPicks: out.shopPicks.filter((pick) => shopIds.has(pick.id) && !isAvoided(shop.find((item) => item.id === pick.id))).slice(0, 3),
     inspirationPieces: out.inspirationPieces.map((piece) => ({ ...piece, matchedId: valid(piece.matchedId) })),
     accessories: out.accessories
-      .filter((accessory) => !accessoryAvoid(accessory.category))
+      .filter((accessory) => {
+        if (accessoryAvoid(accessory.category)) return false;
+        if (!accessory.itemId) return true;
+        const match = closet.find((item) => item.id === accessory.itemId);
+        return !!match && ["hat", "bag"].includes(match.slot) && !isAvoided(match);
+      })
       .slice(0, 3)
-      .map((accessory) => ({
-        ...accessory,
-        itemId: accessory.itemId && closetIds.has(accessory.itemId) && ["hat", "bag"].includes(closet.find((item) => item.id === accessory.itemId)?.slot) && !isAvoided(closet.find((item) => item.id === accessory.itemId)) ? accessory.itemId : null,
-      })),
+      .map((accessory) => ({ ...accessory, itemId: accessory.itemId && closetIds.has(accessory.itemId) ? accessory.itemId : null })),
   };
 }
