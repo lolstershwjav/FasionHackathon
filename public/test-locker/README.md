@@ -1,12 +1,16 @@
 # FitLocker default test locker
 
-This folder contains a 95-piece starter wardrobe for the live FitLocker demo:
+This folder describes the 95-piece starter wardrobe used by the live FitLocker demo:
 
 - 25 shirts
 - 25 pants
 - 30 accessories (15 pairs of shoes and 15 bags)
 - 15 headwear pieces
 
-The four SVG atlases contain individually addressable views. Each wardrobe item points to its own SVG fragment, so the UI loads a single item illustration without downloading 95 separate files. See `manifest.json` for the full item list and metadata.
+## Images
 
-These are original vector illustrations made for the FitLocker hackathon demo, not product photos.
+Every item has its own real clothing/accessory photograph sourced from Pexels and served from the Pexels image CDN. The images include product/flat-lay photographs and lifestyle photographs of garments being worn. They are not generated illustrations.
+
+See `manifest.json` for every item, its metadata, and its image URL.
+
+Photos are provided under the [Pexels License](https://www.pexels.com/license/). Pexels allows free use; attribution is not required but is appreciated. The images remain hosted by Pexels rather than being copied into this repository.
