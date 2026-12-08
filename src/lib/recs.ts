@@ -44,9 +44,18 @@ const OCCASIONS: { words: RegExp; style: string[]; rarity: number; note: string 
   { words: /street|skate|concert|festival/i, style: ['streetwear'], rarity: 1, note: 'Relaxed streetwear energy.' },
 ];
 
-export function ruleStylist(prompt: string, items: Item[], weather: Weather, prefs: Preferences): StylistLook {
-  const closet = items.filter((i) => i.owned);
-  const shop = items.filter((i) => !i.owned);
+export function ruleStylist(prompt: string, items: Item[], weather: Weather, prefs: Preferences, anchorItemId?: string): StylistLook {
+  const allCloset = items.filter((i) => i.owned);
+  const avoid = new Set(prefs.avoid ?? []);
+  const isAvoided = (i: Item) => [
+    'item:' + i.id,
+    i.style && i.style !== 'any' ? 'style:' + i.style.toLowerCase() : null,
+    'color:' + String(i.colorName ?? i.color).toLowerCase(),
+    'type:' + i.slot,
+  ].some((token) => token && avoid.has(token));
+  const closet = allCloset.filter((i) => !isAvoided(i));
+  const shop = items.filter((i) => !i.owned && !isAvoided(i));
+  const anchor = allCloset.find((i) => i.id === anchorItemId) ?? null;
   const occ = OCCASIONS.find((o) => o.words.test(prompt));
   const wantsUnworn = /haven'?t worn|unworn|forgot|rarely|new combo|different/i.test(prompt);
   const budget = Number(/\$\s?(\d+)/.exec(prompt)?.[1] ?? /under (\d+)/i.exec(prompt)?.[1]) || undefined;
@@ -61,17 +70,21 @@ export function ruleStylist(prompt: string, items: Item[], weather: Weather, pre
     if (i.warmth !== undefined) s += 0.5 - Math.abs(i.warmth - (coldOrWet ? 2 : weather.tempF > 78 ? 0 : 1)) * 0.25;
     return s + Math.random() * 0.15; // a little variety on re-ask
   };
-  const best = (slot: Item['slot'], anchor?: Item) =>
-    closet
-      .filter((i) => i.slot === slot)
-      .map((i) => ({ i, s: score(i) + (anchor && goesWith(anchor, i) ? 0.8 : 0) }))
+  const best = (slot: Item['slot'], anchorPiece?: Item) => {
+    if (anchorPiece?.slot === slot) return anchorPiece;
+    const preferred = closet.filter((i) => i.slot === slot);
+    const candidates = preferred.length ? preferred : allCloset.filter((i) => i.slot === slot);
+    return candidates
+      .map((i) => ({ i, s: score(i) + (anchorPiece && goesWith(anchorPiece, i) ? 0.8 : 0) }))
       .sort((a, b) => b.s - a.s)[0]?.i;
+  };
 
-  const top = best('top')!;
-  const bottom = best('bottom', top)!;
-  const shoes = best('shoes', bottom)!;
-  const hat = coldOrWet ? (best('hat', top) ?? null) : null;
-  const selection: Selection = { top: top.id, bottom: bottom.id, shoes: shoes.id, hat: hat?.id ?? null, bag: null };
+  const top = best('top', anchor ?? undefined) ?? allCloset.find((i) => i.slot === 'top')!;
+  const bottom = best('bottom', anchor ?? top) ?? allCloset.find((i) => i.slot === 'bottom')!;
+  const shoes = best('shoes', anchor ?? bottom) ?? allCloset.find((i) => i.slot === 'shoes')!;
+  const hat = anchor?.slot === 'hat' ? anchor : coldOrWet ? (best('hat', top) ?? null) : null;
+  const bag = anchor?.slot === 'bag' ? anchor : null;
+  const selection: Selection = { top: top.id, bottom: bottom.id, shoes: shoes.id, hat: hat?.id ?? null, bag: bag?.id ?? null };
 
   const picks = shop
     .filter((i) => !budget || (i.price ?? 0) <= budget)
@@ -93,6 +106,7 @@ export function ruleStylist(prompt: string, items: Item[], weather: Weather, pre
     selection,
     shopPicks: picks,
     inspirationPieces: [],
+    accessories: [],
     source: 'rules',
   };
 }
