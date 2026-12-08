@@ -198,7 +198,17 @@ const server = http.createServer(async (req, res) => {
         const out = url.pathname === '/api/ai/tag' ? await tagGarment(input) : await styleLook(input);
         return send(res, 200, out);
       } catch (e) {
-        return fail(res, e.status === 429 ? 429 : 502, { code: 'AI_FAILED' });
+        // Keep the Gemini failure observable without ever logging credentials or request bodies.
+        console.error('AI provider request failed', {
+          provider: aiProvider(),
+          status: Number.isInteger(e?.status) ? e.status : null,
+          code: typeof e?.code === 'string' ? e.code : 'AI_FAILED',
+          message: typeof e?.message === 'string' ? e.message.slice(0, 240) : 'Unknown AI provider error',
+        });
+        return fail(res, e.status === 429 ? 429 : 502, {
+          code: typeof e?.code === 'string' ? e.code : 'AI_FAILED',
+          error: typeof e?.message === 'string' ? e.message.slice(0, 240) : 'AI provider request failed',
+        });
       }
     }
 
