@@ -58,7 +58,7 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
       applyLook(look);
     } catch (e) {
       // AI hiccup: answer with the built-in stylist instead of failing.
-      look = ruleStylist(text, items, weather, prefs);
+      look = ruleStylist(text, items, weather, prefs, anchorItemId || undefined);
       applyLook(look);
       turn.error = `AI stylist unavailable (${(e as Error).message}), used quick picks instead.`;
     }
