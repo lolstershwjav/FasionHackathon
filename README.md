@@ -30,6 +30,10 @@ The backend validates requests and responses, uses bounded timeouts and idempote
 
 The Stylist uses Gemini 3.8 Flash structured JSON output to recommend outfits from owned wardrobe items, with current temperature, conditions, wind and rain probability. Users can choose an owned anchor item, request an occasion or vibe, receive optional accessory ideas, and reject an item, style, color, clothing type or accessory category. Rejections are saved with the local wardrobe preferences and included in future AI requests. The browser sends wardrobe metadata to the backend, never the Gemini key. Garment photos are sent to the backend for tagging, and an optional inspiration photo is sent only when the user requests look recreation.
 
+## Default test locker
+
+The public site starts with 95 owned demo pieces: 25 shirts, 25 pants, 30 accessories (15 shoes and 15 bags), and 15 headwear items. Their original vector illustrations are in `public/test-locker/`, with item names and asset fragments in `manifest.json`. Existing prototype wardrobes are upgraded once while user-added pieces, preferences and saved outfits are retained. The sample items are for testing and do not represent real product listings.
+
 ## Wardrobe and privacy
 
 - Scan individual pieces or a batch. Review each result, correct its category or name, and decide whether to add it. Duplicate warnings compare exact file and processed image data, plus visual similarity for new scans with matching colors and categories.
@@ -47,7 +51,7 @@ For a real Clothsy quality check, use consented adult photos and test top-only, 
 
 ## Judge demo
 
-Open the Locker and use **Sample garments** to pick the black tee and blue jeans. The four sample flat lays are AI-generated for FitLocker and show garments only. On a deployed backend, use a photo of a consenting adult for the person input. Generate the first look and add it to comparison. Swap the blue jeans for khaki chinos, generate again, then save the preferred outfit. To demonstrate the scanner, photograph one garment you own and review it before adding it to the Locker.
+Open the Locker and use the 95-piece default test wardrobe. The category tiles show the exact counts; use **Sample garments** to pick the black tee and blue jeans. The four sample flat lays are AI-generated for FitLocker and show garments only. On a deployed backend, use a photo of a consenting adult for the person input. Generate the first look and add it to comparison. Swap the blue jeans for khaki chinos, generate again, then save the preferred outfit. To demonstrate the scanner, photograph one garment you own and review it before adding it to the Locker.
 
 For the 1–3 minute submission video, capture the public site, one scan, the two actual Clothsy results, and saving the preferred outfit. Show the garment inputs and explain that the backend submits one garment per stage and reuses the unchanged top. For screenshots, capture the Locker and the comparison with permission from the adult shown. Keep a simulation available for troubleshooting, and identify it as such.
 

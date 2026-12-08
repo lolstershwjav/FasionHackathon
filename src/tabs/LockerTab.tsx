@@ -7,6 +7,7 @@ import { CATEGORY_ICON, BackIcon, SparkleIcon } from '../components/icons';
 import { ItemEditor } from '../components/ItemEditor';
 import { wardrobeMatches } from '../lib/wardrobeSearch';
 import { ItemCard, Swatch } from '../components/ItemCard';
+import { TEST_LOCKER_COUNTS } from '../testLocker';
 
 type View = { kind: 'home' } | { kind: 'category'; cat: Category } | { kind: 'outfits' };
 
@@ -49,7 +50,7 @@ function CategoryHome(props: {
   return (
     <div className="view slide-from-left">
       <div className="row-between">
-        <span className="eyebrow">Choose a category</span>
+        <span className="eyebrow">{owned.length >= TEST_LOCKER_COUNTS.total ? `Default test locker · ${TEST_LOCKER_COUNTS.total} pieces` : `Your wardrobe · ${owned.length} pieces`}</span>
         <button className="chip" onClick={props.onOutfits}>
           Outfits ({outfitCount})
         </button>
@@ -85,6 +86,7 @@ function CategoryHome(props: {
             <button key={c} className={`tile tile-${c}`} style={{ animationDelay: `${i * 50}ms` }} onClick={() => props.onOpen(c)}>
               <Icon size={52} />
               <span>{CATEGORY_LABEL[c]}</span>
+              <small className="tile-count">{owned.filter((item) => CATEGORY_SLOTS[c].includes(item.slot)).length} pieces</small>
             </button>
           );
         })}
@@ -108,7 +110,7 @@ const SWAP_SLOTS: { slot: Slot; label: string }[] = [
   { slot: 'top', label: 'Top' },
   { slot: 'bottom', label: 'Bottom' },
   { slot: 'shoes', label: 'Shoes' },
-  { slot: 'bag', label: 'Bag' },
+  { slot: 'bag', label: 'Accessory' },
 ];
 
 function QuickSwap() {
@@ -230,7 +232,7 @@ function CategoryView({ cat, onCat, onBack }: { cat: Category; onCat: (c: Catego
               index={i}
               selected={selection[item.slot] === item.id}
               onClick={() => (editing ? setEditId(item.id) : select(item.slot, item.id))}
-              label={cat === 'acc' ? (item.slot === 'shoes' ? 'Shoes' : 'Bag') : undefined}
+              label={cat === 'acc' ? (item.slot === 'shoes' ? 'Shoes' : 'Accessory') : undefined}
             />
           ))}
         </div>

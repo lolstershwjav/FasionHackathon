@@ -25,7 +25,7 @@ export function PhotoColumn() {
         {status.tryon && <button className="link" disabled={rendering} onClick={() => void renderLook(true)}>Use demo preview</button>}
         <span className="hint" role="status">{renderStep ?? (result?.applied.length
           ? `Processed by Clothsy: ${result.applied.join(', ')}`
-          : status.tryon ? 'One credit per new top or bottom. Shoes, hats and bags appear in the outfit preview.' : 'Demo mode uses a simulated preview.')}</span>
+          : status.tryon ? 'One credit per new top or bottom. Shoes, headwear and accessories appear in the outfit preview.' : 'Demo mode uses a simulated preview.')}</span>
         {renderError && <p role="alert" className="hint">{renderError}</p>}
         <LookComparisons />
         <div className="weather-chip" title="Today's weather">

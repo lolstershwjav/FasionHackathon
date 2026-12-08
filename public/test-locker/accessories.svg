@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="1440" viewBox="0 0 1000 1440">
+<title>FitLocker accessories test wardrobe atlas</title>
+<defs><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#24211c" flood-opacity=".17"/></filter></defs>
+<view id="accessory-01" viewBox="0 0 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-02" viewBox="200 0 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-03" viewBox="400 0 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-04" viewBox="600 0 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-05" viewBox="800 0 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-06" viewBox="0 240 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-07" viewBox="200 240 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-08" viewBox="400 240 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-09" viewBox="600 240 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-10" viewBox="800 240 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-11" viewBox="0 480 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-12" viewBox="200 480 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-13" viewBox="400 480 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-14" viewBox="600 480 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-15" viewBox="800 480 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-16" viewBox="0 720 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-17" viewBox="200 720 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-18" viewBox="400 720 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-19" viewBox="600 720 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-20" viewBox="800 720 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-21" viewBox="0 960 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-22" viewBox="200 960 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-23" viewBox="400 960 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-24" viewBox="600 960 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-25" viewBox="800 960 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-26" viewBox="0 1200 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-27" viewBox="200 1200 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-28" viewBox="400 1200 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-29" viewBox="600 1200 200 240" preserveAspectRatio="xMidYMid meet"/><view id="accessory-30" viewBox="800 1200 200 240" preserveAspectRatio="xMidYMid meet"/>
+<g transform="translate(0,0)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">01</text>
+      <g filter="url(#shadow)">
+    <path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" fill="#f0eee8" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M72 94 L89 122 M91 91 L107 119 M110 99 L123 126" stroke="#f5f1e8" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#959490" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" transform="translate(35,42)" fill="#f0eee8" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(200,0)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">02</text>
+      <g filter="url(#shadow)">
+    <path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" fill="#292a2f" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M72 94 L89 122 M91 91 L107 119 M110 99 L123 126" stroke="#f5f1e8" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#191a1d" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" transform="translate(35,42)" fill="#292a2f" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(400,0)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">03</text>
+      <g filter="url(#shadow)">
+    <path d="M54 54 H91 L94 137 Q102 150 144 153 Q160 158 158 179 H37 Q31 169 42 156 L52 136 Z" fill="#6c4733" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M72 94 L89 122 M91 91 L107 119 M110 99 L123 126" stroke="#f5f1e8" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#432c20" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M54 54 H91 L94 137 Q102 150 144 153 Q160 158 158 179 H37 Q31 169 42 156 L52 136 Z" transform="translate(35,42)" fill="#6c4733" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(600,0)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">04</text>
+      <g filter="url(#shadow)">
+    <path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" fill="#242428" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M72 94 L89 122 M91 91 L107 119 M110 99 L123 126" stroke="#f5f1e8" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#161619" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" transform="translate(35,42)" fill="#242428" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(800,0)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">05</text>
+      <g filter="url(#shadow)">
+    <path d="M54 54 H91 L94 137 Q102 150 144 153 Q160 158 158 179 H37 Q31 169 42 156 L52 136 Z" fill="#bd986d" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M72 94 L89 122 M91 91 L107 119 M110 99 L123 126" stroke="#f5f1e8" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#755e44" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M54 54 H91 L94 137 Q102 150 144 153 Q160 158 158 179 H37 Q31 169 42 156 L52 136 Z" transform="translate(35,42)" fill="#bd986d" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(0,240)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">06</text>
+      <g filter="url(#shadow)">
+    <path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" fill="#c7c7c1" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M72 94 L89 122 M91 91 L107 119 M110 99 L123 126" stroke="#f5f1e8" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#7b7b78" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" transform="translate(35,42)" fill="#c7c7c1" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(200,240)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">07</text>
+      <g filter="url(#shadow)">
+    <path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" fill="#eeeae0" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M72 94 L89 122 M91 91 L107 119 M110 99 L123 126" stroke="#f5f1e8" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#94918b" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" transform="translate(35,42)" fill="#eeeae0" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(400,240)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">08</text>
+      <g filter="url(#shadow)">
+    <path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" fill="#793747" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M72 94 L89 122 M91 91 L107 119 M110 99 L123 126" stroke="#f5f1e8" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#4b222c" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" transform="translate(35,42)" fill="#793747" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(600,240)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">09</text>
+      <g filter="url(#shadow)">
+    <path d="M54 54 H91 L94 137 Q102 150 144 153 Q160 158 158 179 H37 Q31 169 42 156 L52 136 Z" fill="#29282a" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M72 94 L89 122 M91 91 L107 119 M110 99 L123 126" stroke="#f5f1e8" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#19191a" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M54 54 H91 L94 137 Q102 150 144 153 Q160 158 158 179 H37 Q31 169 42 156 L52 136 Z" transform="translate(35,42)" fill="#29282a" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(800,240)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">10</text>
+      <g filter="url(#shadow)">
+    <path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" fill="#b6a58b" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M72 94 L89 122 M91 91 L107 119 M110 99 L123 126" stroke="#f5f1e8" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#716656" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" transform="translate(35,42)" fill="#b6a58b" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(0,480)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">11</text>
+      <g filter="url(#shadow)">
+    <path d="M60 55 Q92 45 125 66 L151 156 Q156 177 133 181 H51 Q34 174 43 154 Z" fill="#333d43" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M61 66 L91 136 L127 69 M51 112 L139 105" fill="none" stroke="#20262a" stroke-width="10" stroke-linecap="round"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#20262a" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M60 55 Q92 45 125 66 L151 156 Q156 177 133 181 H51 Q34 174 43 154 Z" transform="translate(35,42)" fill="#333d43" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(200,480)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">12</text>
+      <g filter="url(#shadow)">
+    <path d="M60 55 Q92 45 125 66 L151 156 Q156 177 133 181 H51 Q34 174 43 154 Z" fill="#936746" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M61 66 L91 136 L127 69 M51 112 L139 105" fill="none" stroke="#5b402b" stroke-width="10" stroke-linecap="round"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#5b402b" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M60 55 Q92 45 125 66 L151 156 Q156 177 133 181 H51 Q34 174 43 154 Z" transform="translate(35,42)" fill="#936746" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(400,480)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">13</text>
+      <g filter="url(#shadow)">
+    <path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" fill="#777f83" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M72 94 L89 122 M91 91 L107 119 M110 99 L123 126" stroke="#f5f1e8" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#4a4f51" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" transform="translate(35,42)" fill="#777f83" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(600,480)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">14</text>
+      <g filter="url(#shadow)">
+    <path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" fill="#e2d6c5" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M72 94 L89 122 M91 91 L107 119 M110 99 L123 126" stroke="#f5f1e8" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#8c857a" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" transform="translate(35,42)" fill="#e2d6c5" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(800,480)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">15</text>
+      <g filter="url(#shadow)">
+    <path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" fill="#26364d" stroke="#292929" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M35 155 Q90 166 164 151 L163 176 Q105 190 38 176 Z" fill="#f1eee7" stroke="#292929" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M72 94 L89 122 M91 91 L107 119 M110 99 L123 126" stroke="#f5f1e8" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M48 149 Q95 160 150 145" stroke="#182130" stroke-width="3" fill="none"/>
+    <path d="M50 176 H149" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+  </g><g transform="translate(4,-8) scale(.78)"><path d="M43 99 Q58 81 86 82 H111 Q126 96 143 112 L166 147 Q171 166 152 176 H43 Q27 171 34 150 Z" transform="translate(35,42)" fill="#26364d" stroke="#292929" stroke-opacity=".22" stroke-width="3" opacity=".78"/></g>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(0,720)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">16</text>
+      <path d="M55 83 H145 L155 185 Q100 200 45 185 Z" fill="#d8c8a9" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M72 85 Q72 30 100 30 Q128 30 128 85" fill="none" stroke="#867c69" stroke-width="8"/><path d="M57 115 H143" stroke="#867c69" stroke-width="3" opacity=".7"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(200,720)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">17</text>
+      <path d="M56 85 Q100 62 144 85 L150 177 Q100 195 50 177 Z" fill="#292a2e" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M67 82 Q55 20 132 32 Q160 37 146 100" fill="none" stroke="#191a1d" stroke-width="8"/><path d="M63 120 H137" stroke="#191a1d" stroke-width="3"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(400,720)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">18</text>
+      <path d="M59 81 Q59 48 100 48 Q141 48 141 81 L151 184 Q100 202 49 184 Z" fill="#5b6548" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M77 63 Q100 26 123 63 M66 96 H134 V157 H66 Z" fill="none" stroke="#383f2d" stroke-width="7"/><rect x="80" y="116" width="40" height="35" rx="6" fill="#383f2d" opacity=".6"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(600,720)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">19</text>
+      <path d="M48 92 Q100 67 152 92 L145 174 Q100 190 55 174 Z" fill="#a36a42" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M68 91 Q68 42 100 42 Q132 42 132 91" fill="none" stroke="#654229" stroke-width="7"/><path d="M58 125 H142" stroke="#654229" stroke-width="3" opacity=".7"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(800,720)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">20</text>
+      <path d="M55 83 H145 L155 185 Q100 200 45 185 Z" fill="#b99b6d" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M72 85 Q72 30 100 30 Q128 30 128 85" fill="none" stroke="#736044" stroke-width="8"/><path d="M57 115 H143" stroke="#736044" stroke-width="3" opacity=".7"/><path d="M55 125 H145 M54 140 H146 M53 155 H147 M72 86 V184 M91 85 V188 M110 85 V188 M129 86 V184" stroke="#736044" stroke-width="2" opacity=".45"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(0,960)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">21</text>
+      <path d="M48 92 Q100 67 152 92 L145 174 Q100 190 55 174 Z" fill="#29282b" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M68 91 Q68 42 100 42 Q132 42 132 91" fill="none" stroke="#19191b" stroke-width="7"/><path d="M58 125 H142" stroke="#19191b" stroke-width="3" opacity=".7"/><path d="M65 99 L135 164 M135 99 L65 164 M100 92 V177" stroke="#19191b" stroke-width="2" opacity=".55"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(200,960)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">22</text>
+      <path d="M43 117 Q100 47 157 117 L145 173 Q100 195 55 173 Z" fill="#e7dfd0" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M68 91 Q68 42 100 42 Q132 42 132 91" fill="none" stroke="#8f8a81" stroke-width="7"/><path d="M58 125 H142" stroke="#8f8a81" stroke-width="3" opacity=".7"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(400,960)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">23</text>
+      <path d="M45 89 Q100 68 155 89 L145 180 H55 Z" fill="#293c57" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M58 90 Q100 12 142 90" fill="none" stroke="#192536" stroke-width="7"/><path d="M45 120 Q100 140 155 120 L148 151 H52 Z" fill="#192536" opacity=".5"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(600,960)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">24</text>
+      <path d="M48 92 Q100 67 152 92 L145 174 Q100 190 55 174 Z" fill="#793b4a" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M68 91 Q68 42 100 42 Q132 42 132 91" fill="none" stroke="#4b252e" stroke-width="7"/><path d="M58 125 H142" stroke="#4b252e" stroke-width="3" opacity=".7"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(800,960)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">25</text>
+      <path d="M55 83 H145 L155 185 Q100 200 45 185 Z" fill="#684832" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M72 85 Q72 30 100 30 Q128 30 128 85" fill="none" stroke="#402d1f" stroke-width="8"/><path d="M57 115 H143" stroke="#402d1f" stroke-width="3" opacity=".7"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(0,1200)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">26</text>
+      <path d="M48 92 Q100 67 152 92 L145 174 Q100 190 55 174 Z" fill="#aeb2b6" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M68 91 Q68 42 100 42 Q132 42 132 91" fill="none" stroke="#6c6e71" stroke-width="7"/><path d="M58 125 H142" stroke="#6c6e71" stroke-width="3" opacity=".7"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(200,1200)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">27</text>
+      <path d="M55 83 H145 L155 185 Q100 200 45 185 Z" fill="#5b7895" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M72 85 Q72 30 100 30 Q128 30 128 85" fill="none" stroke="#384a5c" stroke-width="8"/><path d="M57 115 H143" stroke="#384a5c" stroke-width="3" opacity=".7"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(400,1200)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">28</text>
+      <path d="M56 85 Q100 62 144 85 L150 177 Q100 195 50 177 Z" fill="#8d9c83" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M67 82 Q55 20 132 32 Q160 37 146 100" fill="none" stroke="#576151" stroke-width="8"/><path d="M63 120 H137" stroke="#576151" stroke-width="3"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(600,1200)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">29</text>
+      <path d="M48 92 Q100 67 152 92 L145 174 Q100 190 55 174 Z" fill="#c2a174" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M68 91 Q68 42 100 42 Q132 42 132 91" fill="none" stroke="#786448" stroke-width="7"/><path d="M58 125 H142" stroke="#786448" stroke-width="3" opacity=".7"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g><g transform="translate(800,1200)">
+      <rect x="7" y="7" width="186" height="226" rx="19" fill="#f6f4ef" stroke="#e8e3d9" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="11" fill="#eae5dc"/><text x="25" y="29" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#77716a">30</text>
+      <rect x="35" y="82" width="130" height="92" rx="28" fill="#303238" stroke="#292929" stroke-opacity=".3" stroke-width="3" filter="url(#shadow)"/><path d="M64 84 Q64 39 100 39 Q136 39 136 84" fill="none" stroke="#1e1f23" stroke-width="9"/><path d="M45 120 H155" stroke="#1e1f23" stroke-width="4"/>
+      <path d="M23 211 H177" stroke="#e8e2d8" stroke-width="1"/>
+      <text x="100" y="224" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1" text-anchor="middle" fill="#8b8378">ACCESSORIES</text>
+    </g>
+</svg>

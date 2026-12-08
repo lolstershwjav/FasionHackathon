@@ -87,6 +87,20 @@ function cancelRender() {
   activeRender = null;
 }
 const emptyRender = { result: null, renderedUrl: null, rendering: false, renderError: null, renderStep: null };
+
+// One-time upgrade from the original small prototype closet to the 95-piece demo locker.
+const LEGACY_TEST_ITEM_IDS: Record<string, string> = {
+  't-black': 'test-shirt-01', 't-white': 'test-shirt-02', 't-rust': 'test-shirt-03',
+  't-stripe': 'test-shirt-10', 't-denim': 'test-shirt-04', 't-sequin': 'test-shirt-13',
+  'b-black': 'test-pants-01', 'b-blue': 'test-pants-02', 'b-khaki': 'test-pants-03',
+  'b-cargo': 'test-pants-04', 'b-plaid': 'test-pants-14',
+  's-hightop': 'test-accessory-02', 's-white': 'test-accessory-01',
+  's-chelsea': 'test-accessory-03', 's-loafer': 'test-accessory-04',
+  'h-beanie': 'test-headwear-01', 'h-cap': 'test-headwear-02',
+  'h-bucket': 'test-headwear-03', 'h-tophat': 'test-headwear-04',
+  'g-tote': 'test-accessory-16', 'g-cross': 'test-accessory-17', 'g-back': 'test-accessory-18',
+};
+const remapLegacyId = (id: string | null) => id ? (LEGACY_TEST_ITEM_IDS[id] ?? id) : null;
 const bump = (rec: Record<string, number>, key: string | undefined, w: number) =>
   key ? { ...rec, [key]: (rec[key] ?? 0) + w } : rec;
 
@@ -118,7 +132,7 @@ export const useStore = create<State>()(
     (set, get) => ({
       items: SEED_ITEMS,
       outfits: SEED_OUTFITS,
-      scannedCount: 4,
+      scannedCount: 95,
       prefs: { styles: {}, stores: {}, colors: {}, prices: [], avoid: [] },
       wearHistory: [],
 
@@ -447,6 +461,42 @@ export const useStore = create<State>()(
       version: 1,
       onRehydrateStorage: () => (state) => {
         if (!state) return;
+        const hasLegacyLocker = state.items.some((item) => Object.prototype.hasOwnProperty.call(LEGACY_TEST_ITEM_IDS, item.id));
+        if (hasLegacyLocker) {
+          const currentSeedIds = new Set(SEED_ITEMS.map((item) => item.id));
+          const customItems = state.items.filter((item) =>
+            !Object.prototype.hasOwnProperty.call(LEGACY_TEST_ITEM_IDS, item.id) && !currentSeedIds.has(item.id));
+          const outfits = state.outfits
+            .filter((outfit) => !['o-rainy', 'o-brunch'].includes(outfit.id))
+            .map((outfit) => ({
+              ...outfit,
+              selection: Object.fromEntries(
+                Object.entries(outfit.selection).map(([slot, id]) => [slot, remapLegacyId(id)]),
+              ) as Selection,
+            }));
+          const wearHistory = state.wearHistory.map((entry) => ({
+            ...entry,
+            pieces: entry.pieces.map((piece) => ({
+              ...piece,
+              id: remapLegacyId(piece.id) ?? piece.id,
+            })),
+          }));
+          useStore.setState({
+            items: [...SEED_ITEMS, ...customItems],
+            outfits: [...SEED_OUTFITS, ...outfits],
+            wearHistory,
+            scannedCount: Math.max(state.scannedCount, 95),
+          });
+          state.setSelection({
+            top: remapLegacyId(state.selection.top),
+            bottom: remapLegacyId(state.selection.bottom),
+            shoes: remapLegacyId(state.selection.shoes),
+            hat: remapLegacyId(state.selection.hat),
+            bag: remapLegacyId(state.selection.bag),
+          });
+          useStore.getState().showToast('Your test locker now has 95 sample pieces.');
+          return;
+        }
         const items = withStarterPhotos(state.items);
         if (items.some((item, index) => item !== state.items[index])) useStore.setState({ items });
         state.setSelection(state.selection);
