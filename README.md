@@ -28,7 +28,7 @@ The backend validates requests and responses, uses bounded timeouts and idempote
 
 ## Gemini personal stylist
 
-The Stylist uses Gemini structured JSON output to recommend outfits from owned wardrobe items, with current temperature, conditions, wind and rain probability. Users can choose an owned anchor item, request an occasion or vibe, receive optional accessory ideas, and reject an item, style, color, clothing type or accessory category. Rejections are saved with the local wardrobe preferences and included in future AI requests. The browser sends wardrobe metadata to the backend, never the Gemini key. Garment photos are sent to the backend for tagging, and an optional inspiration photo is sent only when the user requests look recreation.
+The Stylist uses Gemini 3.8 Flash structured JSON output to recommend outfits from owned wardrobe items, with current temperature, conditions, wind and rain probability. Users can choose an owned anchor item, request an occasion or vibe, receive optional accessory ideas, and reject an item, style, color, clothing type or accessory category. Rejections are saved with the local wardrobe preferences and included in future AI requests. The browser sends wardrobe metadata to the backend, never the Gemini key. Garment photos are sent to the backend for tagging, and an optional inspiration photo is sent only when the user requests look recreation.
 
 ## Wardrobe and privacy
 
