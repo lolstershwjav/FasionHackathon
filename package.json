@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
+    "@google/genai": "^3.7.0",
     "@imgly/background-removal": "^1.7.0",
     "idb-keyval": "^6.3.0",
     "react": "^18.3.1",

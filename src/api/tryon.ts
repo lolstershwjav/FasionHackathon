@@ -66,20 +66,27 @@ export interface TryOnResult {
   expires: number;
 }
 
-import { garmentUploadBlob } from '../lib/imaging';
+
+import { compressPhoto, garmentUploadBlob, imageDigest } from '../lib/imaging';
+import { clearRenders, loadRender, renderUrl, RENDER_TTL_MS, saveRender } from '../lib/renderCache';
 import { apiUrl } from './base';
-import { imageDigest } from '../lib/imaging';
 
 const TTL = 23 * 3600e3;
 type Cached<T> = { value: T; expires: number };
-const uploads = new Map<string, Cached<string>>();
-const renders = new Map<string, Cached<string>>();
+// Upload ids (free on Clothsy, valid 24 h). Promises, so a background pre-upload and a render share one request.
+const uploads = new Map<string, Cached<Promise<string>>>();
+// Provider result URLs per stage chain, usable as the person image of the next stage while they last.
+const stageUrls = new Map<string, Cached<string>>();
 const jobs = new Map<string, Cached<{ key: string; id?: string }>>();
+const blobDigests = new WeakMap<Blob, Promise<string>>();
+const textDigests = new Map<string, Promise<string>>();
 
-export function clearTryOnCache() {
+/** Forget this tab's provider ids and URLs. `saved` also wipes renders kept on this device. */
+export function clearTryOnCache(saved = false) {
   uploads.clear();
-  renders.clear();
+  stageUrls.clear();
   jobs.clear();
+  if (saved) void clearRenders();
 }
 
 function prune<T>(cache: Map<string, Cached<T>>) {
@@ -92,11 +99,33 @@ function expiry(value?: string) {
   return Math.min(parsed || Infinity, Date.now() + TTL);
 }
 
+function digest(image: Blob | string) {
+  if (typeof image !== 'string') {
+    let hit = blobDigests.get(image);
+    if (!hit) blobDigests.set(image, hit = imageDigest(image));
+    return hit;
+  }
+  let hit = textDigests.get(image);
+  if (!hit) {
+    if (textDigests.size > 200) textDigests.clear();
+    textDigests.set(image, hit = imageDigest(image));
+  }
+  return hit;
+}
+
 const sleep = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, reject) => {
   signal.throwIfAborted();
   const abort = () => { clearTimeout(timer); reject(signal.reason); };
   const timer = setTimeout(() => { signal.removeEventListener('abort', abort); resolve(); }, ms);
   signal.addEventListener('abort', abort, { once: true });
+});
+
+/** Wait for a shared promise, but give up (without cancelling it) when this caller is aborted. */
+const until = <T,>(promise: Promise<T>, signal: AbortSignal) => new Promise<T>((resolve, reject) => {
+  signal.throwIfAborted();
+  const abort = () => reject(signal.reason);
+  signal.addEventListener('abort', abort, { once: true });
+  promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
 });
 
 async function api<T>(path: string, signal: AbortSignal, init?: RequestInit, retry = false): Promise<T> {
@@ -123,15 +152,81 @@ async function api<T>(path: string, signal: AbortSignal, init?: RequestInit, ret
   }
 }
 
-async function upload(key: string, path: string, image: Blob, signal: AbortSignal) {
-  const hit = uploads.get(key);
-  if (hit && hit.expires > Date.now()) return hit.value;
-  const form = new FormData();
-  form.append('image', image, image.type === 'image/png' ? 'image.png' : 'image.jpg');
-  const result = await api<{ id: string; expiresAt?: string }>(path, signal, { method: 'POST', body: form }, true);
-  if (typeof result.id !== 'string' || !result.id) throw new TryOnError('unavailable');
-  uploads.set(key, { value: result.id, expires: expiry(result.expiresAt) });
-  return result.id;
+/** Upload once per content key; concurrent callers share the request. Preparing the bytes is part of it. */
+function upload(key: string, path: string, image: () => Promise<Blob>, signal: AbortSignal) {
+  prune(uploads);
+  let hit = uploads.get(key);
+  if (!hit) {
+    const value = (async () => {
+      const blob = await image();
+      const form = new FormData();
+      form.append('image', blob, blob.type === 'image/png' ? 'image.png' : 'image.jpg');
+      // Shared by several callers, so it only stops on its own timeout.
+      const result = await api<{ id: string; expiresAt?: string }>(path, AbortSignal.timeout(60_000), { method: 'POST', body: form }, true);
+      if (typeof result.id !== 'string' || !result.id) throw new TryOnError('unavailable');
+      const entry = uploads.get(key);
+      if (entry) entry.expires = expiry(result.expiresAt);
+      return result.id;
+    })();
+    hit = { value, expires: Date.now() + TTL };
+    uploads.set(key, hit);
+    value.catch(() => { if (uploads.get(key) === hit) uploads.delete(key); });
+  }
+  return until(hit.value, signal);
+}
+
+type Ready = Garment & { imageUrl: string };
+const withImages = (garments: Garment[]) => garments.filter((g): g is Ready => !!g.imageUrl);
+const needsUpload = (url: string) => url.startsWith('data:') || new URL(url, document.baseURI).origin === location.origin;
+
+async function chainKeys(photo: Blob, garments: Ready[]) {
+  let chain = 'person:' + await digest(photo);
+  const keys: string[] = [];
+  for (const g of garments) keys.push(chain += '|garment:' + await digest(g.imageUrl));
+  return keys;
+}
+
+function garmentRef(g: Ready, signal: AbortSignal) {
+  return needsUpload(g.imageUrl)
+    ? digest(g.imageUrl).then(async (d) => ({ garmentImageId: await upload('garment:' + d, '/api/image', () => garmentUploadBlob(g.imageUrl), signal) }))
+    : Promise.resolve({ garmentImageUrl: g.imageUrl });
+}
+
+/**
+ * Background preprocessing for the current outfit, run while the user is still choosing:
+ * hashes the inputs, flattens and uploads garment images (free), and — only after consent — the person photo.
+ * Clicking "Try this look" then goes straight to the paid stage. Never charges a credit; errors are ignored.
+ */
+export async function warmTryOn(photo: Blob | null, garments: Garment[], consented: boolean) {
+  if (USE_MOCK) return;
+  const signal = AbortSignal.timeout(60_000);
+  const ready = withImages(garments);
+  const tasks: Promise<unknown>[] = ready.map((g) => garmentRef(g, signal));
+  if (photo && consented) {
+    tasks.push(digest(photo).then((d) => upload('person:' + d, '/api/person-image', async () => photo, signal)));
+    if (ready.length) tasks.push(chainKeys(photo, ready));
+  }
+  await Promise.allSettled(tasks);
+}
+
+/** A render of exactly this photo + outfit already saved on this device, if any. Free and instant. */
+export async function findSavedRender(photo: Blob | null, garments: Garment[]): Promise<TryOnResult | null> {
+  const ready = withImages(garments);
+  if (!photo || !ready.length) return null;
+  const keys = await chainKeys(photo, ready);
+  const key = keys[keys.length - 1];
+  const saved = await loadRender(key);
+  return saved ? { url: renderUrl(key, saved.blob), applied: saved.applied, cached: true, expires: saved.savedAt + RENDER_TTL_MS } : null;
+}
+
+/** Keep a copy of a finished stage on this device. Runs in the background; failures only lose the copy. */
+function keepRender(key: string, handle: string, applied: string[]) {
+  void (async () => {
+    const r = await fetch(apiUrl(`/api/try-on/${handle}/image`), { signal: AbortSignal.timeout(30_000) });
+    if (!r.ok) return;
+    const blob = await r.blob();
+    if (/^image\//.test(blob.type)) await saveRender(key, { blob, savedAt: Date.now(), applied });
+  })().catch(() => {});
 }
 
 export async function requestTryOn(
@@ -139,6 +234,7 @@ export async function requestTryOn(
   signal: AbortSignal,
   onStep: (label: string) => void,
   demo: boolean,
+  onPartial?: (url: string, applied: string[]) => void,
 ): Promise<TryOnResult> {
   if (demo) {
     onStep('Preparing simulated preview…');
@@ -146,44 +242,56 @@ export async function requestTryOn(
     return { url: SIMULATED, applied: [], cached: false, expires: Date.now() + TTL };
   }
   if (!req.photo) throw new TryOnError('no_photo');
-  const garments = req.garments.filter((g): g is Garment & { imageUrl: string } => !!g.imageUrl);
+  const photo = req.photo;
+  const garments = withImages(req.garments);
   if (!garments.length) throw new TryOnError('no_garment_image');
-  prune(uploads); prune(renders); prune(jobs);
+  prune(stageUrls); prune(jobs);
 
-  const photoKey = 'person:' + await imageDigest(req.photo);
-  let chain = photoKey;
+  const keys = await chainKeys(photo, garments);
+  const titles = garments.map((g) => g.title);
+
+  // Resume from the deepest stage we already have: a live provider URL or a render saved on this device.
+  let start = 0;
+  let prev: { url?: string; blob?: Blob; expires: number } | null = null;
+  for (let i = keys.length - 1; i >= 0 && !prev; i--) {
+    const live = stageUrls.get(keys[i]);
+    const saved = await loadRender(keys[i]);
+    if (live && live.expires > Date.now()) prev = { url: live.value, blob: saved?.blob, expires: live.expires };
+    else if (saved) prev = { blob: saved.blob, expires: saved.savedAt + RENDER_TTL_MS };
+    if (prev) start = i + 1;
+  }
+  if (prev && start === keys.length) {
+    const key = keys[keys.length - 1];
+    return { url: prev.blob ? renderUrl(key, prev.blob) : prev.url!, applied: titles, cached: true, expires: prev.expires };
+  }
+  if (prev && start > 0) onPartial?.(prev.blob ? renderUrl(keys[start - 1], prev.blob) : prev.url!, titles.slice(0, start));
+
   let current: Cached<string> | undefined;
-  let allCached = true;
-  for (const [index, g] of garments.entries()) {
+  for (let index = start; index < garments.length; index++) {
+    const g = garments[index];
+    const key = keys[index];
     signal.throwIfAborted();
     const label = `${g.title} (${index + 1}/${garments.length})`;
     onStep(`Preparing ${label}`);
-    const garmentKey = 'garment:' + await imageDigest(g.imageUrl);
-    chain += '|' + garmentKey + '|' + JSON.stringify(g.title);
-    const hit = renders.get(chain);
-    if (hit && hit.expires > Date.now()) {
-      current = hit;
-      continue;
-    }
-
-    allCached = false;
-    const input = { consent: true, title: g.title };
-    const job = jobs.get(chain)?.value ?? { key: crypto.randomUUID() };
-    jobs.set(chain, { value: job, expires: Date.now() + TTL });
+    const job = jobs.get(key)?.value ?? { key: crypto.randomUUID() };
+    jobs.set(key, { value: job, expires: Date.now() + TTL });
     try {
       if (!job.id) {
-        const person = current ? { personImageUrl: current.value }
-          : { personImageId: await upload(photoKey, '/api/person-image', req.photo, signal) };
-        // Serve bundled photos locally in development and upload the same source in production.
-        const needsUpload = g.imageUrl.startsWith('data:') || new URL(g.imageUrl, document.baseURI).origin === location.origin;
-        const garment = needsUpload
-          ? { garmentImageId: await upload(garmentKey, '/api/image', await garmentUploadBlob(g.imageUrl), signal) }
-          : { garmentImageUrl: g.imageUrl };
+        const before: { url?: string; blob?: Blob } | null = index > 0 ? (current ? { url: current.value } : prev) : null;
+        const [person, garment] = await Promise.all([
+          !before ? digest(photo).then(async (d) => ({ personImageId: await upload('person:' + d, '/api/person-image', async () => photo, signal) }))
+            : before.url ? Promise.resolve({ personImageUrl: before.url })
+              // Saved stage whose provider link expired: upload our copy (free) instead of re-rendering it.
+              : upload('stage:' + keys[index - 1], '/api/image',
+                async () => /^image\/(jpeg|png)$/.test(before.blob!.type) ? before.blob! : compressPhoto(before.blob!), signal)
+                .then((personImageId) => ({ personImageId })),
+          garmentRef(g, signal),
+        ]);
         onStep(`Submitting ${label}`);
         const created = await api<{ id: string }>('/api/try-on', signal, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Idempotency-Key': job.key },
-          body: JSON.stringify({ ...input, ...person, ...garment }),
+          body: JSON.stringify({ consent: true, title: g.title, ...person, ...garment }),
         });
         if (typeof created.id !== 'string' || !/^[\w-]+$/.test(created.id)) throw new TryOnError('unavailable');
         job.id = created.id;
@@ -191,16 +299,19 @@ export async function requestTryOn(
       onStep(`Fitting ${label}`);
       const deadline = Date.now() + 200_000;
       let finished = false;
-      while (Date.now() < deadline) {
-        await sleep(2500, signal);
+      // Poll sooner at first, then settle at 2 s (the backend allows 60 polls a minute).
+      for (let attempt = 0; Date.now() < deadline; attempt++) {
+        await sleep(attempt === 0 ? 1200 : 2000, signal);
         const status = await api<{ status: string; resultUrl?: string; expiresAt?: string; message?: string }>(
           `/api/try-on/${job.id}`, signal, undefined, true,
         );
         if (status.status === 'failed') throw new TryOnError('failed', status.message);
         if (status.status === 'success' && status.resultUrl && /^https:\/\//.test(status.resultUrl)) {
           current = { value: status.resultUrl, expires: expiry(status.expiresAt) };
-          renders.set(chain, current);
-          jobs.delete(chain);
+          stageUrls.set(key, current);
+          jobs.delete(key);
+          keepRender(key, job.id, titles.slice(0, index + 1));
+          if (index < garments.length - 1) onPartial?.(current.value, titles.slice(0, index + 1));
           finished = true;
           break;
         }
@@ -209,15 +320,14 @@ export async function requestTryOn(
       if (!finished) throw new TryOnError('timeout');
     } catch (error) {
       if (error instanceof TryOnError && ['failed', 'invalid_image_id', 'expired', 'not_found'].includes(error.code)) {
-        jobs.delete(chain);
+        jobs.delete(key);
         if (error.code !== 'failed') {
-          uploads.delete(photoKey);
-          uploads.delete(garmentKey);
-          renders.clear();
+          uploads.clear();
+          stageUrls.clear();
         }
       }
       throw error;
     }
   }
-  return { url: current!.value, applied: garments.map((g) => g.title), cached: allCached, expires: current!.expires };
+  return { url: current!.value, applied: titles, cached: false, expires: current!.expires };
 }

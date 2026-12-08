@@ -18,9 +18,16 @@ In another terminal run `npm run dev`. Without API keys, use the simulated try-o
 
 1. In GitHub Settings → Pages, select **GitHub Actions**. The workflow builds Vite and deploys `dist`. Relative paths and hash navigation support the project URL.
 2. Deploy `render.yaml` from a Render account with repository access, or create an equivalent Node web service. Use Node 24, `npm ci --omit=dev`, `npm run server`, and health path `/api/health`. The service reads `PORT` from its host and defaults to 8787 locally.
-3. Set `CLOTHSY_API_KEY` to an active key in the hosting dashboard. Set `ANTHROPIC_API_KEY` if live Stylist and AI garment tags are wanted. Set `ALLOWED_ORIGINS=https://lolstershwjav.github.io` for the project site. Keep credentials on the server.
+3. Set `CLOTHSY_API_KEY` to an active key in the hosting dashboard. Set `GEMINI_API_KEY` if live Stylist and AI garment tags are wanted (`ANTHROPIC_API_KEY` works as a fallback provider). Set `ALLOWED_ORIGINS=https://lolstershwjav.github.io` for the project site. Keep credentials on the server.
 4. Set the GitHub Actions repository variable `API_BASE` to the backend HTTPS origin and rerun **Deploy to GitHub Pages**. Confirm `/api/status` reports `tryon: true` and run an authorized adult test photo with a photographed top or bottom.
 5. For judging, warm up the service before the demo. Confirm the provider account has credits. Use the simulator for UI rehearsals.
+
+### Faster try-ons and fewer API calls
+
+- **Background preparation.** While the outfit is being chosen, FitLocker hashes the inputs, flattens and uploads the garment images (free uploads), and uploads the person photo once consent is given. Consent is now asked when the photo is added. Clicking **Try this look** starts the paid stage right away.
+- **Progressive result.** The top-only stage appears as soon as it finishes, while the bottom is still being fitted. Polling starts after 1.2 s instead of 2.5 s.
+- **Saved renders.** Each finished stage is downloaded through `/api/try-on/:id/image` and saved in IndexedDB for up to 7 days. Choosing an outfit that was already rendered for the same photo shows it instantly, with no credit. A saved top stage is reused as the starting point for any bottom, even after the provider's link has expired. **Delete my photos** wipes them.
+- **Lean AI calls.** The stylist prompt sends short item refs (`c0`, `s3`) in pipe-separated lines, the top three learned preferences, at most 15 budget-filtered shop items, and the weather rounded to 5 °F. Tagging thumbs are 384 px and inspiration photos 768 px, read at low/medium media resolution, with minimal thinking and capped output. Identical requests are answered from caches on the device (tags by image digest, looks per session) and on the server (`AI_CACHE_TTL_MS`). `/api/status` reports call, cache-hit and token counts.
 
 Clothsy takes one garment per job. FitLocker fits a top first, then uses that result as the person image for the bottom. The result shows which garments were processed. The second pass may alter the first garment. Shoes, headwear and bags appear in the 2D outfit preview. Each new stage can consume a provider credit. Session-only image and stage caching can reuse an unchanged top across bottoms. Uploaded files and result URLs expire, and FitLocker clears local photos, comparison looks and cache when replacing or deleting the personal photo.
 

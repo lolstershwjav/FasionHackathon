@@ -66,7 +66,7 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
     <div className="view slide-from-right stylist">
       <div className="row-between">
         <h2 className="view-title">Your stylist</h2>
-        <span className={`badge ${status.ai ? 'on' : ''}`} title={status.ai ? 'Claude is styling you' : 'Set ANTHROPIC_API_KEY for the AI stylist'}>
+        <span className={`badge ${status.ai ? 'on' : ''}`} title={status.ai ? `${status.aiProvider === 'claude' ? 'Claude' : 'Gemini'} is styling you` : 'Set GEMINI_API_KEY for the AI stylist'}>
           {status.ai ? 'AI' : 'Quick picks'}
         </span>
       </div>

@@ -4,7 +4,7 @@ import { del, get as idbGet, set as idbSet } from 'idb-keyval';
 import type { Item, Outfit, Preferences, Selection, Slot, StylistLook, Weather } from './types';
 import { DEFAULT_SELECTION, OPTIONAL_SLOTS, SEED_ITEMS, SEED_OUTFITS, WEATHER, withStarterPhotos } from './data';
 import { colorName, goesWith, lightness } from './lib/color';
-import { clearTryOnCache, friendlyError, requestTryOn, setLiveTryOn, USE_MOCK } from './api/tryon';
+import { clearTryOnCache, findSavedRender, friendlyError, requestTryOn, setLiveTryOn, USE_MOCK, warmTryOn } from './api/tryon';
 import { fetchStatus, type ServerStatus } from './api/server';
 import { HAS_API } from './api/base';
 import { fetchLocalWeather } from './lib/weather';
@@ -44,6 +44,7 @@ interface State {
   status: ServerStatus;
   consent: boolean;
   consentOpen: boolean;
+  consentThenRender: boolean; // the open consent dialog was triggered by "Try this look"
   photoRevision: number;
   userPhoto: { blob: Blob; url: string; addedAt: number } | null;
   toast: string | null;
@@ -85,6 +86,35 @@ function cancelRender() {
   activeRender = null;
 }
 const emptyRender = { result: null, renderedUrl: null, rendering: false, renderError: null, renderStep: null };
+
+/** Try-on garments for a selection: Clothsy fits the top first, then the bottom. */
+function tryOnGarments(selection: Selection, items: Item[]) {
+  return (['top', 'bottom'] as const).flatMap((slot) => {
+    const item = items.find((entry) => entry.id === selection[slot] && entry.slot === slot);
+    return item ? [{ id: item.id, imageUrl: item.imageUrl, title: item.name }] : [];
+  });
+}
+
+// Background preparation while the user is still choosing (debounced so rapid taps cost nothing):
+// show a saved render of this exact outfit instantly, and pre-upload the inputs for the next render.
+let prepareTimer: ReturnType<typeof setTimeout> | undefined;
+function schedulePrepare() {
+  clearTimeout(prepareTimer);
+  prepareTimer = setTimeout(async () => {
+    const { selection, items, userPhoto, consent, rendering, result } = useStore.getState();
+    if (USE_MOCK || rendering) return;
+    const garments = tryOnGarments(selection, items);
+    if (!result) {
+      const saved = await findSavedRender(userPhoto?.blob ?? null, garments).catch(() => null);
+      const now = useStore.getState();
+      if (saved && now.selection === selection && now.userPhoto === userPhoto && !now.rendering && !now.result) {
+        useStore.setState({ renderedUrl: saved.url, result: { ...saved, selection: { ...selection }, id: crypto.randomUUID() } });
+        return;
+      }
+    }
+    void warmTryOn(userPhoto?.blob ?? null, garments, consent);
+  }, 400);
+}
 const bump = (rec: Record<string, number>, key: string | undefined, w: number) =>
   key ? { ...rec, [key]: (rec[key] ?? 0) + w } : rec;
 
@@ -127,6 +157,7 @@ export const useStore = create<State>()(
       status: { online: false, tryon: false, ai: false },
       consent: false,
       consentOpen: false,
+      consentThenRender: false,
       userPhoto: null,
       photoRevision: 0,
       toast: null,
@@ -138,6 +169,7 @@ export const useStore = create<State>()(
           const status = await fetchStatus();
           setLiveTryOn(status.tryon);
           set({ status: { ...status, tryon: !USE_MOCK } });
+          schedulePrepare();
         };
         void refresh();
         if (HAS_API) {
@@ -148,7 +180,8 @@ export const useStore = create<State>()(
         // Privacy: the try-on photo auto-deletes after 24 h (Clothsy also drops uploads after 24 h).
         setInterval(() => {
           const p = get().userPhoto;
-          if (p && Date.now() - p.addedAt > PHOTO_TTL_MS) get().deleteAllPhotos();
+          // Drops the photo itself; renders saved on this device keep their own expiry (see renderCache).
+          if (p && Date.now() - p.addedAt > PHOTO_TTL_MS) get().setUserPhoto(null);
           const { result, comparisons } = get();
           if (result && result.expires <= Date.now()) set({ result: null, renderedUrl: null });
           if (comparisons.some((look) => look.expires <= Date.now())) {
@@ -174,6 +207,7 @@ export const useStore = create<State>()(
         if ((Object.keys(next) as Slot[]).every((slot) => next[slot] === selection[slot])) return;
         cancelRender();
         set({ selection: next, ...emptyRender });
+        schedulePrepare();
       },
 
       applyLook: (look) => {
@@ -351,10 +385,12 @@ export const useStore = create<State>()(
       },
 
       openConsent: () => set({ consentOpen: true }),
-      closeConsent: () => set({ consentOpen: false }),
+      closeConsent: () => set({ consentOpen: false, consentThenRender: false }),
       acceptConsent: () => {
-        set({ consent: true, consentOpen: false });
-        void get().renderLook();
+        const render = get().consentThenRender;
+        set({ consent: true, consentOpen: false, consentThenRender: false });
+        if (render) void get().renderLook();
+        else schedulePrepare(); // pre-upload the photo now so the first render starts straight away
       },
 
       addComparison: () => {
@@ -370,22 +406,21 @@ export const useStore = create<State>()(
         const { consent, selection, items, userPhoto, rendering } = get();
         if (rendering) return;
         if (!demo && !userPhoto) return set({ renderError: 'Add a personal photo to generate a Clothsy try-on.' });
-        if (!demo && !consent) return set({ consentOpen: true });
-        const garments = (['top', 'bottom'] as const).flatMap((slot) => {
-          const item = items.find((entry) => entry.id === selection[slot] && entry.slot === slot);
-          return item ? [{ id: item.id, imageUrl: item.imageUrl, title: item.name }] : [];
-        });
+        if (!demo && !consent) return set({ consentOpen: true, consentThenRender: true });
+        const garments = tryOnGarments(selection, items);
         const controller = new AbortController();
         activeRender = controller;
         set({ ...emptyRender, rendering: true });
         try {
           const render = await requestTryOn({ photo: userPhoto?.blob ?? null, garments }, controller.signal,
-            (renderStep) => { if (!controller.signal.aborted) set({ renderStep }); }, demo);
+            (renderStep) => { if (!controller.signal.aborted) set({ renderStep }); }, demo,
+            // Show the finished top while the bottom is still being fitted.
+            (renderedUrl) => { if (!controller.signal.aborted) set({ renderedUrl }); });
           if (controller.signal.aborted) return;
           const result = { ...render, selection: { ...selection }, id: crypto.randomUUID() };
           set({ renderedUrl: result.url, result });
           garments.forEach((garment) => get().learn(items.find((item) => item.id === garment.id), 2));
-          if (render.cached) get().showToast('Reused your session render. No new credits used.');
+          if (render.cached) get().showToast('Reused a saved render. No new credits used.');
         } catch (error) {
           if (!controller.signal.aborted) set({ renderError: friendlyError(error) });
         } finally {
@@ -404,12 +439,16 @@ export const useStore = create<State>()(
         set({
           photoRevision: get().photoRevision + 1,
           userPhoto: file ? { blob: file, url: URL.createObjectURL(file), addedAt: Date.now() } : null,
-          ...emptyRender, comparisons: [], consent: false, consentOpen: false,
+          ...emptyRender, comparisons: [], consent: false,
+          // Ask for consent when the photo is added, so it can be uploaded before the first render.
+          consentOpen: !!file && !USE_MOCK, consentThenRender: false,
         });
+        if (file) schedulePrepare();
       },
 
       deleteAllPhotos: () => {
         get().setUserPhoto(null);
+        clearTryOnCache(true);
         get().showToast('Cleared photos and renders from this tab.');
       },
 

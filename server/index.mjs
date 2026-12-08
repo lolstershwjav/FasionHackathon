@@ -17,7 +17,7 @@ import { handleImportImage } from './importImage.mjs';
 // Keys live in .env.local (gitignored) or the shell environment.
 for (const f of ['.env.local', '.env']) if (existsSync(f)) process.loadEnvFile(f);
 
-const { aiEnabled, styleLook, tagGarment } = await import('./ai.mjs');
+const { aiEnabled, aiProvider, aiStats, styleLook, tagGarment } = await import('./ai.mjs');
 const { syncEnabled, createWardrobe, readWardrobe, writeWardrobe } = await import('./wardrobeSync.mjs');
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -84,7 +84,8 @@ function checkImage(file) {
 }
 
 if (!API_KEY) console.warn('CLOTHSY_API_KEY is not set: real try-ons are off (the app falls back to the simulated preview).');
-if (!aiEnabled()) console.warn('ANTHROPIC_API_KEY is not set: AI tagging and the stylist fall back to simple built-in rules.');
+if (!aiEnabled()) console.warn('GEMINI_API_KEY (or ANTHROPIC_API_KEY) is not set: AI tagging and the stylist fall back to simple built-in rules.');
+else console.log(`AI stylist provider: ${aiProvider()}`);
 
 const readJson = async (req, max = 8 * 1024 * 1024) => {
   const contents = await readBody(req, max);
@@ -155,7 +156,7 @@ const server = http.createServer(async (req, res) => {
     const peer = req.socket.remoteAddress;
     if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true });
     if (req.method === 'GET' && url.pathname === '/api/status') {
-      return send(res, 200, { tryon: !!API_KEY, ai: aiEnabled(), sync: syncEnabled });
+      return send(res, 200, { tryon: !!API_KEY, ai: aiEnabled(), aiProvider: aiProvider(), aiUsage: aiStats, sync: syncEnabled });
     }
 
     if (url.pathname === '/api/import-image') {
@@ -282,7 +283,23 @@ const server = http.createServer(async (req, res) => {
       if (!['pending', 'processing', 'success', 'failed'].includes(status) || (status === 'success' && !httpsUrl(resultUrl))) {
         return fail(res, 502, { code: 'UNAVAILABLE' });
       }
+      if (status === 'success') job.resultUrl = resultUrl;
       return send(res, 200, { status, resultUrl, message, expiresAt: resultExpiresAt });
+    }
+
+    // Result image bytes, so the browser can keep a copy (the provider's result host may not allow CORS).
+    const image = url.pathname.match(/^\/api\/try-on\/([\w-]+)\/image$/);
+    if (req.method === 'GET' && image) {
+      const job = handles.get(image[1]);
+      if (!job?.resultUrl || job.until <= Date.now()) return fail(res, 404, { code: 'EXPIRED' });
+      if (!take(`result:${peer}`, 30, 60_000)) return rateLimited(res);
+      const r = await fetch(job.resultUrl, { redirect: 'follow', signal: AbortSignal.timeout(20_000) });
+      const type = r.headers.get('content-type') ?? '';
+      if (!r.ok || !/^image\/(jpeg|png|webp)$/.test(type.split(';')[0].trim())) return fail(res, 502, { code: 'UNAVAILABLE' });
+      const bytes = Buffer.from(await r.arrayBuffer());
+      if (bytes.length > 15 * 1024 * 1024) return fail(res, 502, { code: 'UNAVAILABLE' });
+      res.writeHead(200, { 'Content-Type': type.split(';')[0].trim(), 'Content-Length': bytes.length });
+      return res.end(bytes);
     }
 
     fail(res, 404, { code: 'NOT_FOUND' });

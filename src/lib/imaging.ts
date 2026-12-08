@@ -99,7 +99,7 @@ export function looksPatterned(c: HTMLCanvasElement): boolean {
 
 export interface Digitized {
   cutout: string; // PNG data URL with transparent background
-  thumb: string; // small JPEG data URL for the AI tagger
+  thumb: string; // 384 px JPEG data URL for the AI tagger (small = fewer image tokens)
   color: string;
   colorName: string;
   patterned: boolean;
@@ -130,7 +130,7 @@ export async function digitize(file: Blob, onStep?: (step: number) => void): Pro
   const color = dominantColor(final);
   return {
     cutout: final.toDataURL('image/png'),
-    thumb: (await flattenToJpegCanvas(final, 512)).toDataURL('image/jpeg', 0.85),
+    thumb: (await flattenToJpegCanvas(final, 384)).toDataURL('image/jpeg', 0.8),
     color,
     colorName: colorName(color),
     patterned: looksPatterned(final),
@@ -157,7 +157,7 @@ export async function garmentUploadBlob(dataUrl: string): Promise<Blob> {
 }
 
 /** Any image file -> JPEG data URL for the AI (inspiration photos). */
-export async function fileToJpegDataUrl(file: Blob, max = 1024): Promise<string> {
+export async function fileToJpegDataUrl(file: Blob, max = 768): Promise<string> {
   return (await flattenToJpegCanvas(await loadImage(file), max)).toDataURL('image/jpeg', 0.85);
 }
 
