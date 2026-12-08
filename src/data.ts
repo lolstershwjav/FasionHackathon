@@ -1,5 +1,6 @@
 // Prototype stand-in data. Replace with your backend / account storage.
 import type { BagSize, Category, Destination, Item, Outfit, Rarity, Selection, Slot, Tab, Weather } from './types';
+import { TEST_LOCKER_ITEMS } from './testLocker';
 
 export const TABS: { id: Tab; label: string }[] = [
   { id: 'locker', label: 'Locker' },
@@ -58,56 +59,20 @@ function shop(
   return { id, name, slot, color, rarity, price, store, style, wears: 0, owned: false, pattern: 'Solid', ...extra };
 }
 
-const starterPhotos: Record<string, { file: string; name: string; slot: Slot }> = {
-  't-black': { file: 'black-tee.jpg', name: 'Black tee', slot: 'top' },
-  't-white': { file: 'white-oxford.jpg', name: 'White oxford', slot: 'top' },
-  'b-blue': { file: 'blue-jeans.jpg', name: 'Blue jeans', slot: 'bottom' },
-  'b-khaki': { file: 'khaki-chinos.jpg', name: 'Khaki chinos', slot: 'bottom' },
-};
+const STARTER_IDS = new Set(["test-shirt-01", "test-shirt-02", "test-pants-01", "test-pants-02"]);
 
 export function isStarterPiece(item: Item) {
-  const photo = starterPhotos[item.id];
-  return item.owned && !!photo && item.name === photo.name && item.slot === photo.slot;
+  return item.owned && STARTER_IDS.has(item.id);
 }
 
 export function withStarterPhotos(items: Item[]): Item[] {
-  return items.map((item) => {
-    if (!isStarterPiece(item) || item.imageUrl) return item;
-    const imageUrl = new URL(`demo/${starterPhotos[item.id].file}`, document.baseURI).href;
-    return { ...item, imageUrl };
-  });
+  return items;
 }
 
-export const SEED_ITEMS: Item[] = withStarterPhotos([
-  // Closet: shirts
-  own('t-black', 'Black tee', 'top', '#1f1f22', 0, 17, 14, 2),
-  own('t-white', 'White oxford', 'top', '#f3f1ea', 0, 45, 9, 5),
-  own('t-rust', 'Rust knit', 'top', '#b5532c', 1, 60, 6, 12),
-  own('t-stripe', 'Breton stripe', 'top', '#2b3a67', 1, 38, 3, 40, { pattern: 'Striped' }),
-  own('t-denim', 'Denim shirt', 'top', '#4a6d9c', 0, 50, 2, 120),
-  own('t-sequin', 'Sequin top', 'top', '#c9a2e8', 2, 85, 1, 200),
-  // Closet: pants
-  own('b-black', 'Black jeans', 'bottom', '#232326', 0, 55, 18, 1),
-  own('b-blue', 'Blue jeans', 'bottom', '#3f5f8f', 0, 48, 11, 6),
-  own('b-khaki', 'Khaki chinos', 'bottom', '#c2a878', 0, 40, 5, 20),
-  own('b-cargo', 'Olive cargos', 'bottom', '#5d6b3c', 1, 52, 1, 95),
-  own('b-plaid', 'Plaid trousers', 'bottom', '#7a3b3b', 2, 90, 0, null),
-  // Closet: shoes
-  own('s-hightop', 'High-tops', 'shoes', '#2a2a2e', 1, 65, 20, 1),
-  own('s-white', 'White sneakers', 'shoes', '#f5f5f2', 0, 70, 15, 3),
-  own('s-chelsea', 'Chelsea boots', 'shoes', '#5b3a24', 1, 120, 4, 30),
-  own('s-loafer', 'Loafers', 'shoes', '#7b1e2b', 2, 95, 0, 150),
-  // Closet: head wear
-  own('h-beanie', 'Beanie', 'hat', '#36363b', 0, 15, 7, 4),
-  own('h-cap', 'Ball cap', 'hat', '#2f4a7a', 0, 22, 3, 25),
-  own('h-bucket', 'Bucket hat', 'hat', '#d9c79a', 1, 28, 1, 100),
-  own('h-tophat', 'Top hat', 'hat', '#141414', 2, 70, 0, null),
-  // Closet: bags
-  own('g-tote', 'Canvas tote', 'bag', '#e6dcc8', 0, 20, 10, 2),
-  own('g-cross', 'Crossbody', 'bag', '#8a4b2a', 1, 65, 2, 60),
-  own('g-back', 'Backpack', 'bag', '#3b4a3f', 0, 55, 4, 15),
+export const SEED_ITEMS: Item[] = [
+  ...TEST_LOCKER_ITEMS,
 
-  // Shop
+  // Shop suggestions remain separate from the 95 owned test pieces.
   shop('shop-1', 'Straight-leg jeans', 'bottom', '#5577a8', 0, 42, 'Denim Depot', 'streetwear'),
   shop('shop-2', 'Wide-leg jeans', 'bottom', '#2e4870', 1, 58, 'Thread & Co', 'minimal'),
   shop('shop-3', 'Raw selvedge jeans', 'bottom', '#1c2a44', 2, 96, 'Indigo Lab', 'classic'),
@@ -120,15 +85,15 @@ export const SEED_ITEMS: Item[] = withStarterPhotos([
   shop('shop-10', 'Linen camp shirt', 'top', '#b7c9a8', 0, 36, 'Thread & Co', 'minimal'),
   shop('shop-11', 'Pleated trousers', 'bottom', '#6a6a6a', 1, 64, 'Tailor Row', 'classic'),
   shop('shop-12', 'Chrome cap', 'hat', '#b8bec6', 2, 32, 'Street Supply', 'streetwear'),
-]);
+];
 
 export const STYLES = ['any', 'streetwear', 'minimal', 'classic'] as const;
 export const STORES = Array.from(new Set(SEED_ITEMS.filter((i) => i.store).map((i) => i.store!)));
 
 export const DEFAULT_SELECTION: Selection = {
-  top: 't-black',
-  bottom: 'b-black',
-  shoes: 's-hightop',
+  top: 'test-shirt-01',
+  bottom: 'test-pants-01',
+  shoes: 'test-accessory-01',
   hat: null,
   bag: null,
 };
@@ -137,12 +102,12 @@ export const SEED_OUTFITS: Outfit[] = [
   {
     id: 'o-rainy',
     name: 'Rainy Tuesday',
-    selection: { top: 't-black', bottom: 'b-black', shoes: 's-hightop', hat: 'h-beanie', bag: null },
+    selection: { top: 'test-shirt-01', bottom: 'test-pants-01', shoes: 'test-accessory-01', hat: 'test-headwear-01', bag: null },
   },
   {
     id: 'o-brunch',
     name: 'Brunch',
-    selection: { top: 't-white', bottom: 'b-khaki', shoes: 's-white', hat: null, bag: 'g-tote' },
+    selection: { top: 'test-shirt-02', bottom: 'test-pants-03', shoes: 'test-accessory-02', hat: null, bag: 'test-accessory-16' },
   },
 ];
 
