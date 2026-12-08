@@ -23,7 +23,7 @@ export const climateFor = (tempF: number): Climate => (tempF >= 75 ? 'hot' : tem
 async function forecast(lat: number, lon: number, days = 1) {
   const u =
     `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}` +
-    `&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max` +
+    `&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max` +
     `&temperature_unit=fahrenheit&forecast_days=${Math.min(16, Math.max(1, days))}&timezone=auto`;
   const r = await fetch(u, { signal: AbortSignal.timeout(7000) });
   if (!r.ok) throw new Error('weather');
@@ -38,7 +38,7 @@ export async function fetchLocalWeather(): Promise<Weather | null> {
     );
     const j = await forecast(pos.coords.latitude, pos.coords.longitude);
     const d = describe(j.current.weather_code);
-    return { tempF: Math.round(j.current.temperature_2m), ...d };
+    return { tempF: Math.round(j.current.temperature_2m), ...d, windMph: Math.round(j.current.wind_speed_10m ?? 0), precipitationChance: j.daily?.precipitation_probability_max?.[0] ?? undefined };
   } catch {
     return null;
   }
