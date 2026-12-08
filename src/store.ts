@@ -91,7 +91,7 @@ const emptyRender = { result: null, renderedUrl: null, rendering: false, renderE
 function tryOnGarments(selection: Selection, items: Item[]) {
   return (['top', 'bottom'] as const).flatMap((slot) => {
     const item = items.find((entry) => entry.id === selection[slot] && entry.slot === slot);
-    return item ? [{ id: item.id, imageUrl: item.imageUrl, title: item.name }] : [];
+    return item ? [{ id: item.id, imageUrl: item.imageUrl, title: item.name, slot, color: item.color }] : [];
   });
 }
 

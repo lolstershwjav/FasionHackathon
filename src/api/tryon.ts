@@ -12,6 +12,9 @@ export const setLiveTryOn = (live: boolean) => {
 };
 
 export const SIMULATED = 'simulated';
+// Object URLs of simulated composites on the user's photo (shown like a render, labelled as simulated).
+const simulatedUrls = new Set<string>();
+export const isSimulated = (url: string | null | undefined) => !!url && (url === SIMULATED || simulatedUrls.has(url));
 
 export class TryOnError extends Error {
   constructor(public code: string, message?: string) {
@@ -52,6 +55,8 @@ export interface Garment {
   id: string;
   imageUrl?: string; // public HTTPS cutout
   title: string;
+  slot?: 'top' | 'bottom';
+  color?: string; // used by the simulated preview when there is no image
 }
 
 export interface TryOnRequest {
@@ -67,7 +72,7 @@ export interface TryOnResult {
 }
 
 
-import { compressPhoto, garmentUploadBlob, imageDigest } from '../lib/imaging';
+import { compressPhoto, garmentUploadBlob, imageDigest, simulateTryOn } from '../lib/imaging';
 import { clearRenders, loadRender, renderUrl, RENDER_TTL_MS, saveRender } from '../lib/renderCache';
 import { apiUrl } from './base';
 
@@ -238,6 +243,15 @@ export async function requestTryOn(
 ): Promise<TryOnResult> {
   if (demo) {
     onStep('Preparing simulated preview…');
+    if (req.photo && req.garments.length) {
+      const blob = await simulateTryOn(req.photo, req.garments.map((g) => ({
+        slot: g.slot ?? 'top', imageUrl: g.imageUrl, color: g.color, skirt: /skirt/i.test(g.title),
+      })));
+      signal.throwIfAborted();
+      const url = URL.createObjectURL(blob);
+      simulatedUrls.add(url);
+      return { url, applied: req.garments.map((g) => g.title), cached: false, expires: Date.now() + TTL };
+    }
     await sleep(700, signal);
     return { url: SIMULATED, applied: [], cached: false, expires: Date.now() + TTL };
   }

@@ -1,4 +1,5 @@
 import { useStore } from '../store';
+import { isSimulated } from '../api/tryon';
 import { LookComparisons } from './LookComparisons';
 import { PhotoPreview } from './PhotoPreview';
 import { SaveIcon, ShuffleIcon, SunIcon, UmbrellaIcon } from './icons';
@@ -24,7 +25,7 @@ export function PhotoColumn() {
         </button>
         {status.tryon && <button className="link" disabled={rendering} onClick={() => void renderLook(true)}>Use demo preview</button>}
         <span className="hint" role="status">{renderStep ?? (result?.applied.length
-          ? `Processed by Clothsy: ${result.applied.join(', ')}`
+          ? `${isSimulated(result.url) ? 'Simulated, not a real try-on (add a Clothsy key for that)' : 'Processed by Clothsy'}: ${result.applied.join(', ')}`
           : status.tryon ? 'One credit per new top or bottom. Shoes, hats and bags appear in the outfit preview.' : 'Demo mode uses a simulated preview.')}</span>
         {renderError && <p role="alert" className="hint">{renderError}</p>}
         <LookComparisons />

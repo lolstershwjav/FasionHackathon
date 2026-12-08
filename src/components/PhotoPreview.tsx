@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Item, Slot } from '../types';
 import { PHOTO_TTL_MS, useStore } from '../store';
-import { SIMULATED } from '../api/tryon';
+import { isSimulated, SIMULATED } from '../api/tryon';
 import { CameraIcon } from './icons';
 import { compressPhoto } from '../lib/imaging';
 
@@ -27,7 +27,8 @@ export function PhotoPreview() {
     return id ? items.find((i) => i.id === id) ?? null : null;
   };
   const layers = { top: get('top'), bottom: get('bottom'), shoes: get('shoes'), hat: get('hat'), bag: get('bag') };
-  const realRender = renderedUrl && renderedUrl !== SIMULATED;
+  const realRender = renderedUrl && renderedUrl !== SIMULATED; // an image to show (real or a simulated composite)
+  const simulated = isSimulated(renderedUrl);
 
   return (
     <div className={`photo-frame ${rendering ? 'is-rendering' : ''}`}>
@@ -64,7 +65,7 @@ export function PhotoPreview() {
           <img
             className="photo-img overlay"
             src={renderedUrl!}
-            alt="AI-generated try-on of the selected outfit"
+            alt={simulated ? 'Simulated preview of the selected outfit on your photo' : 'AI-generated try-on of the selected outfit'}
             style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
           />
           {userPhoto && (
@@ -99,7 +100,7 @@ export function PhotoPreview() {
       )}
 
       {rendering && <div className="render-overlay" aria-hidden="true">{renderStep ?? 'Rendering…'}</div>}
-      {renderedUrl && <span className="ai-label">{realRender ? 'AI-generated try-on' : 'Simulated preview'}</span>}
+      {renderedUrl && <span className="ai-label">{simulated ? 'Simulated preview (rough placement)' : 'AI-generated try-on'}</span>}
       {userPhoto && (
         <span className="ttl-label" title="Your photo is never saved and auto-deletes">
           🔒 Deletes in {Math.max(1, Math.ceil((PHOTO_TTL_MS - (Date.now() - userPhoto.addedAt)) / 3600e3))}h

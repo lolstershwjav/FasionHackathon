@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useStore } from '../store';
-import { SIMULATED } from '../api/tryon';
+import { isSimulated, SIMULATED } from '../api/tryon';
 import { Swatch } from './ItemCard';
 
 export function LookComparisons() {
@@ -27,8 +27,8 @@ export function LookComparisons() {
                     const item = items.find((entry) => entry.id === id);
                     return item ? <Swatch key={item.id} item={item} size="sm" /> : null;
                   })}</span>
-                ) : <img src={look.url} alt={`AI-generated look ${index + 1}`} />}
-                <small>{look.url === SIMULATED ? 'Simulated' : 'AI-generated'}</small>
+                ) : <img src={look.url} alt={`${isSimulated(look.url) ? 'Simulated' : 'AI-generated'} look ${index + 1}`} />}
+                <small>{isSimulated(look.url) ? 'Simulated' : 'AI-generated'}</small>
                 <span><input type="radio" name="preferred-look" checked={preferred === look.id} onChange={() => setPreferred(look.id)} /> Look {index + 1}</span>
               </label>
               <button className="link" aria-label={`Remove look ${index + 1}`} onClick={() => remove(look.id)}>Remove</button>

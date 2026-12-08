@@ -196,3 +196,66 @@ async function differenceHash(source: HTMLCanvasElement) {
   }
   return bits;
 }
+
+export interface SimLayer {
+  slot: 'top' | 'bottom';
+  imageUrl?: string;
+  color?: string;
+  skirt?: boolean;
+}
+
+/** Garment image -> canvas with its white/light background made transparent and cropped to the garment. */
+async function garmentLayer(src: string) {
+  const img = await loadImage(src);
+  const c = downscale(img, 640);
+  const ctx = c.getContext('2d')!;
+  const data = ctx.getImageData(0, 0, c.width, c.height);
+  const px = data.data;
+  for (let p = 0; p < px.length; p += 4) {
+    const light = Math.min(px[p], px[p + 1], px[p + 2]);
+    if (light > 238) px[p + 3] = 0;
+    else if (light > 222) px[p + 3] = Math.min(px[p + 3], Math.round((238 - light) * 16));
+  }
+  ctx.putImageData(data, 0, 0);
+  return cropToAlpha(c);
+}
+
+/**
+ * Offline stand-in for a real try-on: lays the chosen top and bottom over the person photo at a typical
+ * full-body position. No body detection, so placement is approximate; always label the result as simulated.
+ */
+export async function simulateTryOn(photo: Blob, layers: SimLayer[]): Promise<Blob> {
+  const base = downscale(await loadImage(photo), 1200);
+  const ctx = base.getContext('2d')!;
+  const W = base.width, H = base.height;
+  const box = {
+    bottom: { y: 0.47 * H, h: 0.43 * H, w: 0.46 * W },
+    top: { y: 0.19 * H, h: 0.33 * H, w: 0.6 * W },
+  };
+  for (const slot of ['bottom', 'top'] as const) { // top last, so it sits over the waistband
+    const layer = layers.find((l) => l.slot === slot);
+    if (!layer) continue;
+    const r = box[slot];
+    ctx.save();
+    ctx.globalAlpha = 0.93;
+    ctx.shadowColor = 'rgba(0,0,0,.25)';
+    ctx.shadowBlur = Math.round(W * 0.01);
+    const g = layer.imageUrl ? await garmentLayer(layer.imageUrl).catch(() => null) : null;
+    if (g) {
+      const k = Math.min(r.w / g.width, r.h / g.height);
+      const w = g.width * k, h = g.height * k;
+      ctx.drawImage(g, (W - w) / 2, r.y, w, h);
+    } else {
+      // No garment photo: a simple silhouette in the item's colour.
+      ctx.fillStyle = layer.color ?? '#888';
+      const x = (W - r.w) / 2;
+      ctx.beginPath();
+      if (slot === 'top') ctx.roundRect(x, r.y, r.w, r.h, W * 0.04);
+      else if (layer.skirt) { ctx.moveTo(x + r.w * 0.15, r.y); ctx.lineTo(x + r.w * 0.85, r.y); ctx.lineTo(x + r.w, r.y + r.h * 0.6); ctx.lineTo(x, r.y + r.h * 0.6); }
+      else { ctx.rect(x + r.w * 0.1, r.y, r.w * 0.38, r.h); ctx.rect(x + r.w * 0.52, r.y, r.w * 0.38, r.h); ctx.rect(x + r.w * 0.1, r.y, r.w * 0.8, r.h * 0.2); }
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  return toBlob(base, 'image/jpeg', 0.9);
+}
