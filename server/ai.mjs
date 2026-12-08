@@ -31,7 +31,6 @@ async function askGemini({ system, content, schema, responseSchema, effort }) {
         generationConfig: {
           responseMimeType: "application/json",
           responseSchema,
-          temperature: effort === "low" ? 0.2 : 0.65,
           maxOutputTokens: 5000,
         },
       }),
