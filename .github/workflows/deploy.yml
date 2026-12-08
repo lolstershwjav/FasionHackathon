@@ -28,7 +28,7 @@ jobs:
         env:
           # Optional: set a repository variable API_BASE (Settings > Secrets and variables >
           # Actions > Variables) to a hosted server/index.mjs to enable real try-ons and AI.
-          VITE_API_BASE: ${{ vars.API_BASE }}
+          VITE_API_BASE: ${{ vars.API_BASE || 'https://fitlocker-api.onrender.com' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
