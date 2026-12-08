@@ -203,7 +203,7 @@ export async function styleLook({ prompt, image, closet, shop, weather, preferen
   const anchor = closet.find((item) => item.id === anchorItemId) ?? null;
   const avoid = Array.isArray(preferences?.avoid) ? preferences.avoid : [];
   const isAvoided = (item) => avoidTokensFor(item).some((token) => avoid.includes(token));
-  const accessoryAvoid = (category) => avoid.includes("accessory:" + String(category).toLowerCase());
+  const accessoryAvoid = (category) => avoid.includes("accessory:" + String(category).trim().toLowerCase());
 
   const system =
     "You are the personal stylist inside FitLocker. Build complete, wearable outfits using the user's real wardrobe. " +
@@ -259,7 +259,7 @@ export async function styleLook({ prompt, image, closet, shop, weather, preferen
       .slice(0, 3)
       .map((accessory) => ({
         ...accessory,
-        itemId: accessory.itemId && closetIds.has(accessory.itemId) && !isAvoided(closet.find((item) => item.id === accessory.itemId)) ? accessory.itemId : null,
+        itemId: accessory.itemId && closetIds.has(accessory.itemId) && ["hat", "bag"].includes(closet.find((item) => item.id === accessory.itemId)?.slot) && !isAvoided(closet.find((item) => item.id === accessory.itemId)) ? accessory.itemId : null,
       })),
   };
 }
