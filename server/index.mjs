@@ -17,7 +17,7 @@ import { handleImportImage } from './importImage.mjs';
 // Keys live in .env.local (gitignored) or the shell environment.
 for (const f of ['.env.local', '.env']) if (existsSync(f)) process.loadEnvFile(f);
 
-const { aiEnabled, styleLook, tagGarment } = await import('./ai.mjs');
+const { aiEnabled, aiProvider, styleLook, tagGarment } = await import('./ai.mjs');
 const { syncEnabled, createWardrobe, readWardrobe, writeWardrobe } = await import('./wardrobeSync.mjs');
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -84,7 +84,7 @@ function checkImage(file) {
 }
 
 if (!API_KEY) console.warn('CLOTHSY_API_KEY is not set: real try-ons are off (the app falls back to the simulated preview).');
-if (!aiEnabled()) console.warn('ANTHROPIC_API_KEY is not set: AI tagging and the stylist fall back to simple built-in rules.');
+if (!aiEnabled()) console.warn('GEMINI_API_KEY / ANTHROPIC_API_KEY is not set: AI tagging and the stylist fall back to simple built-in rules.');
 
 const readJson = async (req, max = 8 * 1024 * 1024) => {
   const contents = await readBody(req, max);
@@ -155,7 +155,7 @@ const server = http.createServer(async (req, res) => {
     const peer = req.socket.remoteAddress;
     if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true });
     if (req.method === 'GET' && url.pathname === '/api/status') {
-      return send(res, 200, { tryon: !!API_KEY, ai: aiEnabled(), sync: syncEnabled });
+      return send(res, 200, { tryon: !!API_KEY, ai: aiEnabled(), aiProvider: aiProvider(), sync: syncEnabled });
     }
 
     if (url.pathname === '/api/import-image') {
