@@ -7,6 +7,7 @@ import { CATEGORY_ICON, BackIcon, SparkleIcon } from '../components/icons';
 import { ItemEditor } from '../components/ItemEditor';
 import { wardrobeMatches } from '../lib/wardrobeSearch';
 import { ItemCard, Swatch } from '../components/ItemCard';
+import { StylePiece } from '../components/StylePiece';
 import { TEST_LOCKER_COUNTS } from '../testLocker';
 
 type View = { kind: 'home' } | { kind: 'category'; cat: Category } | { kind: 'outfits' };
@@ -56,6 +57,7 @@ function CategoryHome(props: {
         </button>
       </div>
 
+      <StylePiece wardrobe={owned} />
       <input type="search" className="text-input" aria-label="Search wardrobe" placeholder="Search wardrobe, e.g. black shirts or under $50" value={query} onChange={(event) => setQuery(event.target.value)} />
       {query.trim() && (
         matches.length ? <div className="item-grid">{matches.map((item, index) =>

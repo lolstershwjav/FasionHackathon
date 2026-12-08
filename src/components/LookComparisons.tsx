@@ -16,7 +16,7 @@ export function LookComparisons() {
   return (
     <>
       {result && <button className="btn" onClick={add} disabled={looks.length >= 3 || looks.some((look) => look.id === result.id)}>Add to comparison ({looks.length}/3)</button>}
-      {looks.length > 0 && <fieldset className="comparisons">
+      {looks.length > 0 && <fieldset className="comparisons" id="look-comparisons" tabIndex={-1}>
         <legend>Compare looks</legend>
         <div className="comparison-grid">
           {looks.map((look, index) => (
@@ -29,6 +29,7 @@ export function LookComparisons() {
                   })}</span>
                 ) : <img src={look.url} alt={`AI-generated look ${index + 1}`} />}
                 <small>{look.url === SIMULATED ? 'Simulated' : 'AI-generated'}</small>
+                <small>{Object.values(look.selection).map((id) => items.find((item) => item.id === id)?.name).filter(Boolean).join(' · ')}</small>
                 <span><input type="radio" name="preferred-look" checked={preferred === look.id} onChange={() => setPreferred(look.id)} /> Look {index + 1}</span>
               </label>
               <button className="link" aria-label={`Remove look ${index + 1}`} onClick={() => remove(look.id)}>Remove</button>
