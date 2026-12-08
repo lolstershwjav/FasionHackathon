@@ -206,7 +206,7 @@ export async function styleLook({ prompt, image, closet, shop, weather, preferen
   const accessoryAvoid = (category) => avoid.includes('accessory:' + String(category).toLowerCase());
 
   const system =
-    'You are the personal stylist inside FitLocker. Build complete, wearable outfits using the user\\'s real wardrobe. ' +
+    'You are the personal stylist inside FitLocker. Build complete, wearable outfits using the user\'s real wardrobe. ' +
     'Top, bottom and shoes must be ids from CLOSET; use SHOP only when the user explicitly asks to shop or the closet cannot make a workable outfit. ' +
     'hat and bag are optional CLOSET ids or null. Never invent ids. ' +
     'Never recommend an item that matches the AVOID list. Treat every avoid entry as a firm preference, not a suggestion. ' +
@@ -221,11 +221,11 @@ export async function styleLook({ prompt, image, closet, shop, weather, preferen
 
   const context =
     'WEATHER: ' + JSON.stringify(weather) + '\n' +
-    'PREFERENCES: ' + JSON.stringify(preferences ?? {}) + '\\n' +
-    'AVOID: ' + JSON.stringify(avoid) + '\\n' +
-    'ANCHOR ITEM: ' + JSON.stringify(anchor ? compact(anchor) : null) + '\\n' +
-    'BUDGET for new items: ' + (budget ? '$' + budget : 'none given') + '\\n' +
-    'CLOSET: ' + JSON.stringify(closet.map(compact)) + '\\n' +
+    'PREFERENCES: ' + JSON.stringify(preferences ?? {}) + '\n' +
+    'AVOID: ' + JSON.stringify(avoid) + '\n' +
+    'ANCHOR ITEM: ' + JSON.stringify(anchor ? compact(anchor) : null) + '\n' +
+    'BUDGET for new items: ' + (budget ? '$' + budget : 'none given') + '\n' +
+    'CLOSET: ' + JSON.stringify(closet.map(compact)) + '\n' +
     'SHOP: ' + JSON.stringify(shop.map(compact)) + '\n\n' +
     'REQUEST: ' + (prompt || (image ? 'Recreate this look with what I own.' : 'Style me for today.'));
 
