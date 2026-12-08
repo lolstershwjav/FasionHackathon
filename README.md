@@ -28,7 +28,9 @@ The backend validates requests and responses, uses bounded timeouts and idempote
 
 ## Gemini personal stylist
 
-The Stylist uses Gemini structured JSON output to recommend outfits from owned wardrobe items, with current temperature, conditions, wind and rain probability. Users can choose an owned anchor item, request an occasion or vibe, receive optional accessory ideas, and reject an item, style, color, clothing type or accessory category. Rejections are saved with the local wardrobe preferences and included in future AI requests. The browser sends wardrobe metadata to the backend, not the Gemini key; garment photos are only sent for the existing optional inspiration-photo workflow.\n\n## Wardrobe and privacy
+The Stylist uses Gemini structured JSON output to recommend outfits from owned wardrobe items, with current temperature, conditions, wind and rain probability. Users can choose an owned anchor item, request an occasion or vibe, receive optional accessory ideas, and reject an item, style, color, clothing type or accessory category. Rejections are saved with the local wardrobe preferences and included in future AI requests. The browser sends wardrobe metadata to the backend, not the Gemini key; garment photos are only sent for the existing optional inspiration-photo workflow.
+
+## Wardrobe and privacy
 
 - Scan individual pieces or a batch. Review each result, correct its category or name, and decide whether to add it. Duplicate warnings compare exact file and processed image data, plus visual similarity for new scans with matching colors and categories.
 - In Locker, use category **Edit** to change an item's details. Search supports phrases such as “black shirts,” “winter jackets,” “clothes I rarely wear” and “under $50.” “Rarely” matches items with at most two recorded wears.
