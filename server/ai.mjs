@@ -7,6 +7,8 @@ import { z } from "zod";
 
 const CLAUDE_MODEL = process.env.CLAUDE_MODEL ?? "claude-opus-5-5";
 const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
+// Flash-Lite is a lower-latency fallback for temporary 503 capacity errors.
+const GEMINI_FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL ?? "gemini-3.5-flash-lite";
 
 let client = null;
 export const aiEnabled = () => !!(process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
@@ -15,13 +17,10 @@ const getClient = () => (client ??= new Anthropic({ timeout: 25_000, maxRetries:
 
 const SLOTS = ["top", "bottom", "shoes", "hat", "bag"];
 
-/** Gemini structured output keeps the server response predictable for the React client. */
-async function askGemini({ system, content, schema, responseSchema, effort }) {
-  const parts = content.map((part) => part.type === "text"
-    ? { text: part.text }
-    : { inlineData: { mimeType: part.source.media_type, data: part.source.data } });
+/** Call one Gemini model with structured output. */
+async function requestGeminiModel({ model, system, parts, responseSchema }) {
   const response = await fetch(
-    "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(GEMINI_MODEL) + ":generateContent",
+    "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
     {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
@@ -40,8 +39,42 @@ async function askGemini({ system, content, schema, responseSchema, effort }) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message = typeof payload?.error?.message === "string" ? payload.error.message.slice(0, 240) : "Gemini request failed";
-    throw Object.assign(new Error(message), { code: "GEMINI_FAILED", status: response.status });
+    throw Object.assign(new Error(message), { code: "GEMINI_FAILED", status: response.status, model });
   }
+  return payload;
+}
+
+/** Gemini structured output keeps the server response predictable for the React client.
+ * If the primary model is temporarily at capacity (HTTP 503), try Flash-Lite once.
+ * This avoids returning rule-based picks for a transient model-capacity spike.
+ */
+async function askGemini({ system, content, schema, responseSchema }) {
+  const parts = content.map((part) => part.type === "text"
+    ? { text: part.text }
+    : { inlineData: { mimeType: part.source.media_type, data: part.source.data } });
+
+  let payload;
+  try {
+    payload = await requestGeminiModel({ model: GEMINI_MODEL, system, parts, responseSchema });
+  } catch (error) {
+    if (error?.status !== 503 || GEMINI_FALLBACK_MODEL === GEMINI_MODEL) throw error;
+    console.warn("Gemini primary model is overloaded; trying fallback model", {
+      primaryModel: GEMINI_MODEL,
+      fallbackModel: GEMINI_FALLBACK_MODEL,
+    });
+    try {
+      payload = await requestGeminiModel({ model: GEMINI_FALLBACK_MODEL, system, parts, responseSchema });
+    } catch (fallbackError) {
+      if (fallbackError?.status === 503) {
+        throw Object.assign(
+          new Error("Gemini is temporarily overloaded on both the primary and fallback models. Please try again shortly."),
+          { code: "GEMINI_OVERLOADED", status: 503, model: GEMINI_FALLBACK_MODEL },
+        );
+      }
+      throw fallbackError;
+    }
+  }
+
   const text = payload?.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("").trim();
   if (!text) throw Object.assign(new Error("Gemini returned no structured output"), { code: "AI_FAILED" });
   try {
