@@ -1,9 +1,9 @@
-import { useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import type { Item, Slot } from '../types';
 import { useStore } from '../store';
 import { hexToHsl } from '../lib/color';
-import { digitize, type Digitized } from '../lib/imaging';
-import { aiTag } from '../api/server';
+import { digitize, imageDigest, warmUpBackgroundRemoval, type Digitized } from '../lib/imaging';
+import { aiTag, GEMINI_NOTICE, type GarmentTags } from '../api/server';
 import { importFromLink, linkFromDrop } from '../api/importImage';
 import { slotFromText } from '../lib/slots';
 import { CameraIcon } from '../components/icons';
@@ -36,6 +36,12 @@ function seasonFor(hex: string): string {
   if (s > 0.3 && h <= 50) return 'Fall';
   if (l > 0.7) return 'Summer';
   return 'Spring';
+}
+
+/** A digitized photo, plus its AI tag request if one was started early. */
+interface Prepared {
+  d: Digitized;
+  early?: Promise<GarmentTags>;
 }
 
 /** Fallback tagging when the AI tagger isn't configured: colour + shape heuristics. */
@@ -74,6 +80,9 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
   const [queue, setQueue] = useState<Draft[]>([]);
   const [scanErrors, setScanErrors] = useState<string[]>([]);
   const aiOn = useStore((s) => s.status.ai);
+  const aiProviders = useStore((s) => s.status.aiProviders);
+  // Load the background-removal model while the user is still choosing a photo.
+  useEffect(() => warmUpBackgroundRemoval(), []);
   const fileRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(-1); // -1 idle, 0..4 progress
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -83,18 +92,56 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
   const [link, setLink] = useState('');
   const [importing, setImporting] = useState(false);
 
-  const scanOne = async (f: Blob, title?: string): Promise<Draft> => {
-    const d = await digitize(f, setStep);
+  /**
+   * Local work (resize, background removal, crop, colour, hashes; CPU/GPU-bound, one at a time),
+   * plus the AI tag request, started from the resized photo so it runs during background removal.
+   * Skipped for an exact re-scan of something already in the closet.
+   */
+  const prepare = async (f: Blob): Promise<Prepared> => {
+    let exact = false;
+    if (aiOn) {
+      const hash = await imageDigest(f);
+      exact = items.some((item) => item.owned && item.imageHash === hash);
+    }
+    const ai: { tags?: Promise<GarmentTags> } = {};
+    const d = await digitize(f, setStep, aiOn && !exact ? (thumb) => {
+      ai.tags = aiTag(thumb);
+      ai.tags.catch(() => {}); // handled in tag()
+    } : undefined);
     setStep(3);
+    return { d, early: ai.tags };
+  };
+
+  /**
+   * Tags already in the closet for this photo: the same file, or a near-identical cutout of the
+   * same colour. Reusing them costs no tokens; the review screen still flags the duplicate.
+   */
+  const knownTags = (d: Digitized): Draft | null => {
+    const same = items.find((item) => item.owned && (
+      (item.imageHash && item.imageHash === d.imageHash) ||
+      (item.perceptualHash && item.colorName?.toLowerCase() === d.colorName.toLowerCase()
+        && [...d.perceptualHash].filter((bit, i) => bit !== item.perceptualHash![i]).length <= 3)));
+    if (!same) return null;
+    return {
+      name: same.name, slot: same.slot, color: same.color, colorName: same.colorName ?? d.colorName,
+      pattern: same.pattern ?? (d.patterned ? 'Patterned' : 'Solid'), season: same.season ?? seasonFor(d.color),
+      style: same.style ?? 'minimal', warmth: same.warmth ?? 1, image: d.cutout, aiTagged: false,
+    };
+  };
+
+  /** The only step that spends tokens, and only when nothing cheaper can answer. */
+  const tag = async ({ d, early }: Prepared, title?: string): Promise<Draft> => {
     let tags = heuristicTags(d);
     if (title) {
       // Web import without AI: the product page title is a better name/category hint.
       const name = cleanTitle(title);
       tags = { ...tags, slot: slotFromText(title) ?? tags.slot, name: name ?? tags.name };
     }
-    if (aiOn) {
+    const known = knownTags(d);
+    if (known) tags = known;
+    else if (aiOn) {
       try {
-        const t = await aiTag(d.thumb);
+        const t = await (early ?? aiTag(d.thumb));
         tags = {
           name: t.name, slot: t.slot, color: /^#[0-9a-f]{6}$/i.test(t.colorHex) ? t.colorHex : d.color,
           colorName: t.colorName, pattern: t.pattern, season: t.season, style: t.style,
@@ -104,8 +151,13 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
         console.warn('AI tagging failed, using heuristics', e);
       }
     }
-    setStep(4);
     return { ...tags, imageHash: d.imageHash, perceptualHash: d.perceptualHash, bgRemoved: d.bgRemoved };
+  };
+
+  const scanOne = async (f: Blob, title?: string): Promise<Draft> => {
+    const draft = await tag(await prepare(f), title);
+    setStep(4);
+    return draft;
   };
 
   const toItem = (r: Draft): Item => ({
@@ -121,17 +173,24 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
     processing.current = true;
     setAdded(false);
     setScanErrors([]);
-    const drafts: Draft[] = [];
     const errors: string[] = [];
+    const failed = (file: File, error: unknown) =>
+      errors.push(`${file.name}: ${error instanceof Error ? error.message : 'Could not read the image.'}`);
     try {
+      // Pipeline: background removal runs on this device one photo at a time, while the tagging
+      // request for the previous photo is already on the network. A batch takes about as long
+      // as its local work instead of local work plus every AI round trip.
+      const pending: Promise<Draft | null>[] = [];
       for (const [index, file] of list.entries()) {
         setBatch({ done: index, total: list.length });
         try {
-          drafts.push(await scanOne(file));
+          const prepared = await prepare(file);
+          pending.push(tag(prepared).catch((error) => (failed(file, error), null)));
         } catch (error) {
-          errors.push(`${file.name}: ${error instanceof Error ? error.message : 'Could not read the image.'}`);
+          failed(file, error);
         }
       }
+      const drafts = (await Promise.all(pending)).filter((d): d is Draft => d !== null);
       setDraft(drafts.shift() ?? null);
       setQueue(drafts);
       setScanErrors(errors);
@@ -203,6 +262,7 @@ export function ScanTab({ onGoStylist }: { onGoStylist: () => void }) {
         <strong>Snap or upload pieces you own.</strong>
         <span className="hint">Use bright, even light and a plain background. Frame one garment per photo. Select several photos to review them as a batch.</span>
       </button>
+      {aiOn && aiProviders?.tag === 'gemini' && <p className="hint">{GEMINI_NOTICE}</p>}
       <input
         ref={fileRef}
         type="file"

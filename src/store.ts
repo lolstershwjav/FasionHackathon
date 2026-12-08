@@ -380,7 +380,9 @@ export const useStore = create<State>()(
         set({ ...emptyRender, rendering: true });
         try {
           const render = await requestTryOn({ photo: userPhoto?.blob ?? null, garments }, controller.signal,
-            (renderStep) => { if (!controller.signal.aborted) set({ renderStep }); }, demo);
+            (renderStep) => { if (!controller.signal.aborted) set({ renderStep }); }, demo,
+            // Layered outfit: show the first finished layer while the next one renders.
+            (partialUrl) => { if (!controller.signal.aborted) set({ renderedUrl: partialUrl }); });
           if (controller.signal.aborted) return;
           const result = { ...render, selection: { ...selection }, id: crypto.randomUUID() };
           set({ renderedUrl: result.url, result });

@@ -134,11 +134,16 @@ async function upload(key: string, path: string, image: Blob, signal: AbortSigna
   return result.id;
 }
 
+// Past this, the progress line says the render is slower than usual. Clothsy says most
+// results take under 30 s; a two-piece outfit is two renders back to back.
+const SLOW_AFTER_MS = 30_000;
+
 export async function requestTryOn(
   req: TryOnRequest,
   signal: AbortSignal,
   onStep: (label: string) => void,
   demo: boolean,
+  onPartial?: (url: string) => void,
 ): Promise<TryOnResult> {
   if (demo) {
     onStep('Preparing simulated preview…');
@@ -150,15 +155,32 @@ export async function requestTryOn(
   if (!garments.length) throw new TryOnError('no_garment_image');
   prune(uploads); prune(renders); prune(jobs);
 
+  const started = Date.now();
+  const say = (label: string) => {
+    const seconds = Math.round((Date.now() - started) / 1000);
+    onStep(`${Date.now() - started > SLOW_AFTER_MS ? 'Taking longer than usual. ' : ''}${label} · ${seconds}s`);
+  };
+
   const photoKey = 'person:' + await imageDigest(req.photo);
+  // Start every upload now, in parallel (all free), instead of one by one inside the loop.
+  const personId = upload(photoKey, '/api/person-image', req.photo, signal);
+  personId.catch(() => {}); // awaited below if the first layer needs it
+  const garmentKeys = await Promise.all(garments.map(async (g) => 'garment:' + await imageDigest(g.imageUrl)));
+  const garmentIds = garments.map((g, i) => {
+    const needsUpload = g.imageUrl.startsWith('data:') || new URL(g.imageUrl, document.baseURI).origin === location.origin;
+    if (!needsUpload) return null;
+    const id = (async () => upload(garmentKeys[i], '/api/image', await garmentUploadBlob(g.imageUrl), signal))();
+    id.catch(() => {});
+    return id;
+  });
   let chain = photoKey;
   let current: Cached<string> | undefined;
   let allCached = true;
   for (const [index, g] of garments.entries()) {
     signal.throwIfAborted();
     const label = `${g.title} (${index + 1}/${garments.length})`;
-    onStep(`Preparing ${label}`);
-    const garmentKey = 'garment:' + await imageDigest(g.imageUrl);
+    say(`Preparing ${label}`);
+    const garmentKey = garmentKeys[index];
     chain += '|' + garmentKey + '|' + JSON.stringify(g.title);
     const hit = renders.get(chain);
     if (hit && hit.expires > Date.now()) {
@@ -172,27 +194,25 @@ export async function requestTryOn(
     jobs.set(chain, { value: job, expires: Date.now() + TTL });
     try {
       if (!job.id) {
-        const person = current ? { personImageUrl: current.value }
-          : { personImageId: await upload(photoKey, '/api/person-image', req.photo, signal) };
-        // Serve bundled photos locally in development and upload the same source in production.
-        const needsUpload = g.imageUrl.startsWith('data:') || new URL(g.imageUrl, document.baseURI).origin === location.origin;
-        const garment = needsUpload
-          ? { garmentImageId: await upload(garmentKey, '/api/image', await garmentUploadBlob(g.imageUrl), signal) }
-          : { garmentImageUrl: g.imageUrl };
-        onStep(`Submitting ${label}`);
+        const person = current ? { personImageUrl: current.value } : { personImageId: await personId };
+        // Bundled/scanned images were uploaded above; web images go to Clothsy as public URLs.
+        const garmentId = garmentIds[index];
+        const garment = garmentId ? { garmentImageId: await garmentId } : { garmentImageUrl: g.imageUrl };
+        say(`Submitting ${label}`);
         const created = await api<{ id: string }>('/api/try-on', signal, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Idempotency-Key': job.key },
           body: JSON.stringify({ ...input, ...person, ...garment }),
-        });
+        }, true); // retry START_FAILED / 5xx / 429 with the same Idempotency-Key: never charged twice
         if (typeof created.id !== 'string' || !/^[\w-]+$/.test(created.id)) throw new TryOnError('unavailable');
         job.id = created.id;
       }
-      onStep(`Fitting ${label}`);
       const deadline = Date.now() + 200_000;
       let finished = false;
-      while (Date.now() < deadline) {
-        await sleep(2500, signal);
+      // First check soon, then every 2 s (well inside Clothsy's polling limits).
+      for (let poll = 0; Date.now() < deadline; poll++) {
+        say(`Fitting ${label}`);
+        await sleep(poll === 0 ? 1500 : 2000, signal);
         const status = await api<{ status: string; resultUrl?: string; expiresAt?: string; message?: string }>(
           `/api/try-on/${job.id}`, signal, undefined, true,
         );
@@ -202,6 +222,8 @@ export async function requestTryOn(
           renders.set(chain, current);
           jobs.delete(chain);
           finished = true;
+          // Show this layer right away while the next one renders.
+          if (index < garments.length - 1) onPartial?.(current.value);
           break;
         }
         if (status.status !== 'pending' && status.status !== 'processing') throw new TryOnError('unavailable');

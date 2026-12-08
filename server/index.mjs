@@ -17,7 +17,7 @@ import { handleImportImage } from './importImage.mjs';
 // Keys live in .env.local (gitignored) or the shell environment.
 for (const f of ['.env.local', '.env']) if (existsSync(f)) process.loadEnvFile(f);
 
-const { aiEnabled, styleLook, tagGarment } = await import('./ai.mjs');
+const { aiEnabled, aiProviders, styleLook, tagGarment } = await import('./ai.mjs');
 const { syncEnabled, createWardrobe, readWardrobe, writeWardrobe } = await import('./wardrobeSync.mjs');
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -38,6 +38,7 @@ const AI_DAILY_LIMIT = limit('AI_DAILY_REQUEST_LIMIT', 120);
 const paidRequests = new Map();
 const counters = new Map();
 const handles = new Map();
+const renderTimes = []; // seconds per successful try-on since start, for the log
 const digest = (value) => createHash('sha256').update(value).digest();
 const matches = (expected, offered) => Boolean(expected) && timingSafeEqual(digest(expected), digest(offered ?? ''));
 const validId = (value) => typeof value === 'string' && /^[a-zA-Z0-9._~-]{1,2000}$/.test(value);
@@ -84,7 +85,7 @@ function checkImage(file) {
 }
 
 if (!API_KEY) console.warn('CLOTHSY_API_KEY is not set: real try-ons are off (the app falls back to the simulated preview).');
-if (!aiEnabled()) console.warn('ANTHROPIC_API_KEY is not set: AI tagging and the stylist fall back to simple built-in rules.');
+if (!aiEnabled()) console.warn('No ANTHROPIC_API_KEY or GEMINI_API_KEY: AI tagging and the stylist fall back to simple built-in rules.');
 
 const readJson = async (req, max = 8 * 1024 * 1024) => {
   const contents = await readBody(req, max);
@@ -129,6 +130,7 @@ async function upstream(path, init = {}) {
 }
 
 function providerFailure(res, response) {
+  console.warn(`[try-on] Clothsy error ${response.status}: ${response.body?.code ?? '?'} ${response.body?.error ?? ''}`);
   if (response.retryAfter) res.setHeader('Retry-After', response.retryAfter);
   return fail(res, response.status, response.body);
 }
@@ -155,7 +157,7 @@ const server = http.createServer(async (req, res) => {
     const peer = req.socket.remoteAddress;
     if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true });
     if (req.method === 'GET' && url.pathname === '/api/status') {
-      return send(res, 200, { tryon: !!API_KEY, ai: aiEnabled(), sync: syncEnabled });
+      return send(res, 200, { tryon: !!API_KEY, ai: aiEnabled(), aiProviders: aiProviders(), sync: syncEnabled });
     }
 
     if (url.pathname === '/api/import-image') {
@@ -219,6 +221,7 @@ const server = http.createServer(async (req, res) => {
       const outcome = await upstream('/images', { method: 'POST', body: fd });
       if (outcome.status >= 300) return providerFailure(res, outcome);
       if (!validId(outcome.body.id)) return fail(res, 502, { code: 'UNAVAILABLE' });
+      console.log(`[try-on] uploaded ${url.pathname === '/api/person-image' ? 'person photo' : 'garment image'} (${Math.round(file.size / 1024)} KB, free)`);
       return send(res, 200, { id: outcome.body.id, expiresAt: outcome.body.expiresAt });
     }
 
@@ -230,6 +233,7 @@ const server = http.createServer(async (req, res) => {
       if (typeof key !== 'string' || !/^[a-zA-Z0-9._~-]{8,128}$/.test(key)) return fail(res, 400, { code: 'INVALID_IDEMPOTENCY_KEY' });
       const validReference = (id, url) => id === undefined ? httpsUrl(url) : url === undefined && validId(id);
       if (!validReference(input.personImageId, input.personImageUrl) || !validReference(input.garmentImageId, input.garmentImageUrl)) {
+        console.warn('[try-on] rejected: person or garment image reference is missing or not a public https URL');
         return fail(res, 400, { code: 'INVALID_IMAGE_URL' });
       }
       const body = {
@@ -243,7 +247,11 @@ const server = http.createServer(async (req, res) => {
       if (entry && entry.fingerprint !== fingerprint) return fail(res, 409, { code: 'IDEMPOTENCY_CONFLICT' });
       if (!entry) {
         if (!take(`create:${peer}`, 6, 60_000)) return rateLimited(res);
-        if (!take('clothsy:daily', TRY_ON_DAILY_LIMIT, DAY)) return fail(res, 429, { code: 'DAILY_LIMIT' });
+        if (!take('clothsy:daily', TRY_ON_DAILY_LIMIT, DAY)) {
+          console.warn(`[try-on] daily credit limit reached (${TRY_ON_DAILY_LIMIT}); raise CLOTHSY_DAILY_CREDIT_LIMIT to allow more`);
+          return fail(res, 429, { code: 'DAILY_LIMIT' });
+        }
+        console.log(`[try-on] starting a try-on (${input.title ?? 'untitled'})`);
         entry = { fingerprint, until: Date.now() + DAY };
         paidRequests.set(key, entry);
       }
@@ -255,7 +263,7 @@ const server = http.createServer(async (req, res) => {
         }).then((outcome) => {
           if (outcome.status < 300 && validId(outcome.body.id) && !entry.handle) {
             entry.handle = randomUUID();
-            handles.set(entry.handle, { id: outcome.body.id, until: entry.until });
+            handles.set(entry.handle, { id: outcome.body.id, until: entry.until, startedAt: Date.now() });
           }
           return outcome;
         });
@@ -279,6 +287,16 @@ const server = http.createServer(async (req, res) => {
       const outcome = await upstream(`/tryons/${encodeURIComponent(job.id)}`);
       if (outcome.status >= 300) return providerFailure(res, outcome);
       const { status, resultUrl, message, resultExpiresAt } = outcome.body;
+      if ((status === 'success' || status === 'failed') && !job.done) {
+        job.done = true;
+        const seconds = (Date.now() - job.startedAt) / 1000;
+        if (status === 'success') {
+          renderTimes.push(seconds);
+          const avg = renderTimes.reduce((a, b) => a + b, 0) / renderTimes.length;
+          console.log(`[try-on] finished: success in ${seconds.toFixed(1)}s (1 credit used) | average ${avg.toFixed(1)}s over ${renderTimes.length}`);
+        }
+      }
+      if (status === 'failed') console.warn(`[try-on] finished: failed, credit refunded. ${message ?? ''}`);
       if (!['pending', 'processing', 'success', 'failed'].includes(status) || (status === 'success' && !httpsUrl(resultUrl))) {
         return fail(res, 502, { code: 'UNAVAILABLE' });
       }
@@ -287,6 +305,7 @@ const server = http.createServer(async (req, res) => {
 
     fail(res, 404, { code: 'NOT_FOUND' });
   } catch (e) {
+    console.error(`[server] ${req.method} ${req.url?.split('?')[0]} failed:`, e.name, e.code ?? '', e.message);
     const status = e.code === 'image_too_large' ? 413 : e.code === 'invalid_json' ? 400
       : e.name === 'TimeoutError' ? 504 : e instanceof TypeError ? 502 : 500;
     fail(res, status, { code: status >= 500 ? 'UNAVAILABLE' : e.code });

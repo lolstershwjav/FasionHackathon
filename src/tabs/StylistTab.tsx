@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Item, StylistLook } from '../types';
 import { useStore } from '../store';
-import { aiStyle } from '../api/server';
+import { aiStyle, GEMINI_NOTICE } from '../api/server';
 import { ruleStylist } from '../lib/recs';
 import { fileToJpegDataUrl } from '../lib/imaging';
 import { Swatch } from '../components/ItemCard';
@@ -66,13 +66,15 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
     <div className="view slide-from-right stylist">
       <div className="row-between">
         <h2 className="view-title">Your stylist</h2>
-        <span className={`badge ${status.ai ? 'on' : ''}`} title={status.ai ? 'Claude is styling you' : 'Set ANTHROPIC_API_KEY for the AI stylist'}>
+        <span className={`badge ${status.ai ? 'on' : ''}`}
+          title={status.ai ? `${status.aiProviders?.style === 'gemini' ? 'Gemini' : 'Claude'} is styling you` : 'Set ANTHROPIC_API_KEY or GEMINI_API_KEY for the AI stylist'}>
           {status.ai ? 'AI' : 'Quick picks'}
         </span>
       </div>
       <p className="hint">
         Ask for an occasion, a vibe or a budget, or drop in an inspiration photo. Looks are built from your closet first.
       </p>
+      {status.ai && status.aiProviders?.style === 'gemini' && <p className="hint">{GEMINI_NOTICE}</p>}
 
       <form
         className="ask-box"

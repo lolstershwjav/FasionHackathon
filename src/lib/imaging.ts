@@ -8,6 +8,15 @@ import { colorName, rgbToHex } from './color';
 
 const MAX_SIDE = 1024;
 
+// Image sizes sent to the AI. Cost grows with pixels (Claude: about width x height / 750 tokens),
+// so send only what the task needs. A cropped single garment on white is easy to read at 384 px
+// (about 150-200 tokens, down from about 270-350 at 512). Inspiration photos hold several pieces,
+// so they keep more detail (768 px, about 600-800 tokens, down from about 1,000-1,400 at 1024).
+// Gemini bills a fixed amount per image instead, set on the server (low = 280 tokens).
+// This only affects tagging: the locker image and the Clothsy try-on upload keep full size.
+const AI_TAG_SIDE = 384;
+const AI_INSPIRATION_SIDE = 768;
+
 export async function loadImage(src: Blob | string): Promise<HTMLImageElement> {
   const url = typeof src === 'string' ? src : URL.createObjectURL(src);
   try {
@@ -41,10 +50,65 @@ export function downscale(img: CanvasImageSource & { width: number; height: numb
 const toBlob = (c: HTMLCanvasElement, type: string, q?: number) =>
   new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('encode failed'))), type, q));
 
-/** Background removal with an in-browser model (first run downloads it, then it's cached). */
+/*
+ * Background removal runs a segmentation model in the browser. The library defaults to the CPU
+ * on the page's main thread, single-threaded here (the page isn't cross-origin isolated), which
+ * takes many seconds per photo and freezes the page. So:
+ *  - use the GPU (WebGPU) when the browser has it, with the medium model (no worker: it can hang silently in some browsers);
+ *  - otherwise the CPU with the small model, which is much faster there at a small quality cost;
+ *  - load the model when the Scan tab opens (warmUpBackgroundRemoval), not on the first photo;
+ *  - if the GPU path fails, retry once on the CPU.
+ * The library caches one session per config, so every call must pass the identical object.
+ */
+type BgConfig = { device: 'gpu' | 'cpu'; model: 'isnet_fp16' | 'isnet_quint8'; proxyToWorker: boolean; output: { format: 'image/png' } };
+const CPU_CONFIG: BgConfig = { device: 'cpu', model: 'isnet_quint8', proxyToWorker: false, output: { format: 'image/png' } };
+const GPU_CONFIG: BgConfig = { device: 'gpu', model: 'isnet_fp16', proxyToWorker: false, output: { format: 'image/png' } };
+let bgConfig: Promise<BgConfig> | null = null;
+
+// Never let a stuck model block a scan: past this, keep the photo without background removal.
+const BG_TIMEOUT_MS = 20_000;
+const withTimeout = <T,>(p: Promise<T>, ms: number) => Promise.race([
+  p,
+  new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`background removal took over ${ms / 1000}s`)), ms)),
+]);
+
+const chooseBgConfig = () => (bgConfig ??= (async () => {
+  const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
+  const adapter = await gpu?.requestAdapter().catch(() => null);
+  return adapter ? GPU_CONFIG : CPU_CONFIG;
+})());
+
+/** Start downloading the model and building the session in the background. Safe to call often. */
+export function warmUpBackgroundRemoval() {
+  void (async () => {
+    const { preload } = await import('@imgly/background-removal');
+    const config = await chooseBgConfig();
+    const t0 = performance.now();
+    try {
+      await preload(config);
+    } catch {
+      bgConfig = Promise.resolve(CPU_CONFIG);
+      await preload(CPU_CONFIG);
+    }
+    console.info(`[scan] background removal ready (${(await chooseBgConfig()).device}) in ${((performance.now() - t0) / 1000).toFixed(1)}s`);
+  })().catch((e) => console.warn('Background removal preload failed', e));
+}
+
 async function removeBackground(c: HTMLCanvasElement): Promise<HTMLCanvasElement> {
   const { removeBackground } = await import('@imgly/background-removal');
-  const out = await removeBackground(await toBlob(c, 'image/png'), { output: { format: 'image/png' } });
+  const input = await toBlob(c, 'image/png');
+  const config = await chooseBgConfig();
+  const t0 = performance.now();
+  let out: Blob;
+  try {
+    out = await withTimeout(removeBackground(input, config), BG_TIMEOUT_MS);
+  } catch (e) {
+    if (config.device !== 'gpu') throw e;
+    console.warn('GPU background removal failed, using the CPU from now on', e);
+    bgConfig = Promise.resolve(CPU_CONFIG);
+    out = await withTimeout(removeBackground(input, CPU_CONFIG), BG_TIMEOUT_MS);
+  }
+  console.info(`[scan] background removed (${(await chooseBgConfig()).device}) in ${((performance.now() - t0) / 1000).toFixed(1)}s`);
   const img = await loadImage(out);
   const [c2, ctx] = canvasFor(img.width, img.height);
   ctx.drawImage(img, 0, 0);
@@ -109,12 +173,21 @@ export interface Digitized {
   perceptualHash: string;
 }
 
-export async function digitize(file: Blob, onStep?: (step: number) => void): Promise<Digitized> {
+/**
+ * onResized (optional) gets a small JPEG of the resized photo before background removal starts,
+ * so the AI tagger can run at the same time instead of waiting for the cutout.
+ */
+export async function digitize(
+  file: Blob,
+  onStep?: (step: number) => void,
+  onResized?: (thumb: string) => void,
+): Promise<Digitized> {
   onStep?.(0);
   if (file.size > 20 * 1024 * 1024) throw new Error('Choose a garment photo under 20 MB.');
   const image = await loadImage(file).catch(() => { throw new Error('Could not read this image. Try a clear JPEG, PNG or WebP.'); });
   if (Math.min(image.naturalWidth, image.naturalHeight) < 100) throw new Error('Choose an image at least 100 × 100 pixels.');
   const base = downscale(image);
+  if (onResized) onResized((await flattenToJpegCanvas(base, AI_TAG_SIDE)).toDataURL('image/jpeg', 0.8));
   onStep?.(1);
   let cut = base;
   let bgRemoved = false;
@@ -130,7 +203,7 @@ export async function digitize(file: Blob, onStep?: (step: number) => void): Pro
   const color = dominantColor(final);
   return {
     cutout: final.toDataURL('image/png'),
-    thumb: (await flattenToJpegCanvas(final, 512)).toDataURL('image/jpeg', 0.85),
+    thumb: (await flattenToJpegCanvas(final, AI_TAG_SIDE)).toDataURL('image/jpeg', 0.8),
     color,
     colorName: colorName(color),
     patterned: looksPatterned(final),
@@ -157,7 +230,7 @@ export async function garmentUploadBlob(dataUrl: string): Promise<Blob> {
 }
 
 /** Any image file -> JPEG data URL for the AI (inspiration photos). */
-export async function fileToJpegDataUrl(file: Blob, max = 1024): Promise<string> {
+export async function fileToJpegDataUrl(file: Blob, max = AI_INSPIRATION_SIDE): Promise<string> {
   return (await flattenToJpegCanvas(await loadImage(file), max)).toDataURL('image/jpeg', 0.85);
 }
 

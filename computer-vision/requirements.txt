@@ -1,0 +1,19 @@
+# Computer vision + try-on pipeline (Person 2).
+# Setup: python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+
+# Image I/O, EXIF orientation fix, resize/crop, re-encode to JPEG
+pillow
+numpy
+opencv-python-headless
+
+# Background removal (U2-Net via onnxruntime)
+rembg[cpu]
+
+# Category / color / pattern tagging with pretrained CLIP (zero-shot)
+torch
+torchvision
+transformers
+
+# Calling the Clothsy API and reading .env
+requests
+python-dotenv
