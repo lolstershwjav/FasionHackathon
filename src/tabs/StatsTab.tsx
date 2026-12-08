@@ -4,7 +4,7 @@ import type { Item } from '../types';
 
 const DAY = 864e5;
 const USD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-const categories: Record<Item['slot'], string> = { top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes', hat: 'Headwear', bag: 'Bags' };
+const categories: Record<Item['slot'], string> = { top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes', hat: 'Headwear', bag: 'Bags / accessories' };
 
 function PieceList({ items }: { items: Item[] }) {
   if (!items.length) return <p className="hint">No pieces in this group.</p>;
