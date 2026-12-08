@@ -461,11 +461,11 @@ export const useStore = create<State>()(
       version: 1,
       onRehydrateStorage: () => (state) => {
         if (!state) return;
-        const hasLegacyLocker = state.items.some((item) => Object.hasOwn(LEGACY_TEST_ITEM_IDS, item.id));
+        const hasLegacyLocker = state.items.some((item) => Object.prototype.hasOwnProperty.call(LEGACY_TEST_ITEM_IDS, item.id));
         if (hasLegacyLocker) {
           const currentSeedIds = new Set(SEED_ITEMS.map((item) => item.id));
           const customItems = state.items.filter((item) =>
-            !Object.hasOwn(LEGACY_TEST_ITEM_IDS, item.id) && !currentSeedIds.has(item.id));
+            !Object.prototype.hasOwnProperty.call(LEGACY_TEST_ITEM_IDS, item.id) && !currentSeedIds.has(item.id));
           const outfits = state.outfits
             .filter((outfit) => !['o-rainy', 'o-brunch'].includes(outfit.id))
             .map((outfit) => ({
