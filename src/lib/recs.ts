@@ -73,7 +73,7 @@ export function ruleStylist(prompt: string, items: Item[], weather: Weather, pre
   const best = (slot: Item['slot'], anchorPiece?: Item) => {
     if (anchorPiece?.slot === slot) return anchorPiece;
     const preferred = closet.filter((i) => i.slot === slot);
-    const candidates = preferred.length ? preferred : allCloset.filter((i) => i.slot === slot);
+    const candidates = preferred;
     return candidates
       .map((i) => ({ i, s: score(i) + (anchorPiece && goesWith(anchorPiece, i) ? 0.8 : 0) }))
       .sort((a, b) => b.s - a.s)[0]?.i;
