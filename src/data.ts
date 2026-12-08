@@ -39,19 +39,6 @@ export const REQUIRED_SLOTS: Slot[] = ['top', 'bottom', 'shoes'];
 
 export const PERSONALIZE_GOAL = 8;
 
-const daysAgo = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
-
-function own(
-  id: string, name: string, slot: Slot, color: string, rarity: Rarity,
-  price: number, wears: number, lastWornDays: number | null, extra: Partial<Item> = {},
-): Item {
-  return {
-    id, name, slot, color, rarity, price, wears, owned: true,
-    lastWorn: lastWornDays === null ? undefined : daysAgo(lastWornDays),
-    pattern: 'Solid', ...extra,
-  };
-}
-
 function shop(
   id: string, name: string, slot: Slot, color: string, rarity: Rarity,
   price: number, store: string, style: string, extra: Partial<Item> = {},
