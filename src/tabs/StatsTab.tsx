@@ -1,3 +1,4 @@
+import { isUnderused } from '../lib/stylePiece';
 import { useStore } from '../store';
 import { Swatch } from '../components/ItemCard';
 import type { Item } from '../types';
@@ -27,10 +28,7 @@ export function StatsTab() {
   const owned = items.filter((item) => item.owned);
   const now = Date.now();
   const byWears = [...owned].sort((a, b) => a.wears - b.wears);
-  const inactive = owned.filter((item) => {
-    const lastUse = item.lastWorn ?? item.addedAt;
-    return lastUse ? now - Date.parse(lastUse) >= 90 * DAY : item.wears === 0;
-  });
+  const inactive = owned.filter((item) => isUnderused(item, now));
   const active = owned.filter((item) => item.lastWorn && now - Date.parse(item.lastWorn) < 30 * DAY);
   const priced = owned.filter((item) => item.price !== undefined);
   const pricedAndWorn = priced.filter((item) => item.wears > 0);

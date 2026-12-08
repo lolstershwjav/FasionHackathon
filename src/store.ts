@@ -4,9 +4,10 @@ import { del, get as idbGet, set as idbSet } from 'idb-keyval';
 import type { Item, Outfit, Preferences, Selection, Slot, StylistLook, Weather } from './types';
 import { DEFAULT_SELECTION, OPTIONAL_SLOTS, SEED_ITEMS, SEED_OUTFITS, WEATHER, withStarterPhotos } from './data';
 import { colorName, goesWith, lightness } from './lib/color';
-import { clearTryOnCache, friendlyError, requestTryOn, setLiveTryOn, USE_MOCK } from './api/tryon';
+import { clearTryOnCache, friendlyError, requestTryOn, setLiveTryOn, SIMULATED, USE_MOCK } from './api/tryon';
 import { fetchStatus, type ServerStatus } from './api/server';
 import { HAS_API } from './api/base';
+import { sameSelection } from './lib/stylePiece';
 import { fetchLocalWeather } from './lib/weather';
 
 export interface WearEntry {
@@ -44,6 +45,7 @@ interface State {
   status: ServerStatus;
   consent: boolean;
   consentOpen: boolean;
+  compareAfterConsent: boolean;
   photoRevision: number;
   userPhoto: { blob: Blob; url: string; addedAt: number } | null;
   toast: string | null;
@@ -72,7 +74,8 @@ interface State {
   openConsent: () => void;
   closeConsent: () => void;
   acceptConsent: () => void;
-  renderLook: (demo?: boolean) => Promise<void>;
+  renderLook: (demo?: boolean, compare?: boolean) => Promise<void>;
+  compareSelection: (selection: Selection, demo: boolean) => Promise<void>;
   setUserPhoto: (file: Blob | null) => void;
   deleteAllPhotos: () => void;
   showToast: (msg: string) => void;
@@ -143,6 +146,7 @@ export const useStore = create<State>()(
       status: { online: false, tryon: false, ai: false },
       consent: false,
       consentOpen: false,
+      compareAfterConsent: false,
       userPhoto: null,
       photoRevision: 0,
       toast: null,
@@ -187,9 +191,9 @@ export const useStore = create<State>()(
         for (const slot of Object.keys(next) as Slot[]) {
           if (!items.some((item) => item.id === next[slot] && item.slot === slot)) next[slot] = null;
         }
-        if ((Object.keys(next) as Slot[]).every((slot) => next[slot] === selection[slot])) return;
+        if (sameSelection(next, selection)) return;
         cancelRender();
-        set({ selection: next, ...emptyRender });
+        set({ selection: next, ...emptyRender, consentOpen: false, compareAfterConsent: false });
       },
 
       applyLook: (look) => {
@@ -388,14 +392,16 @@ export const useStore = create<State>()(
       },
 
       openConsent: () => set({ consentOpen: true }),
-      closeConsent: () => set({ consentOpen: false }),
+      closeConsent: () => set({ consentOpen: false, compareAfterConsent: false }),
       acceptConsent: () => {
-        set({ consent: true, consentOpen: false });
-        void get().renderLook();
+        const { compareAfterConsent } = get();
+        set({ consent: true, consentOpen: false, compareAfterConsent: false });
+        void get().renderLook(false, compareAfterConsent);
       },
 
       addComparison: () => {
-        const { result, comparisons } = get();
+        const { result } = get();
+        const comparisons = get().comparisons.filter((look) => look.expires > Date.now());
         if (!result || result.expires <= Date.now() || comparisons.some((look) => look.id === result.id)) return;
         if (comparisons.length >= 3) return get().showToast('Remove a comparison look before adding another.');
         set({ comparisons: [...comparisons, result] });
@@ -403,11 +409,22 @@ export const useStore = create<State>()(
 
       removeComparison: (id) => set({ comparisons: get().comparisons.filter((look) => look.id !== id) }),
 
-      renderLook: async (demo = USE_MOCK) => {
+      compareSelection: async (selection, demo) => {
+        const { rendering } = get();
+        if (rendering) return;
+        const comparisons = get().comparisons.filter((look) => look.expires > Date.now());
+        if (comparisons.some((look) => sameSelection(look.selection, selection) && (demo || look.url !== SIMULATED))) return;
+        if (comparisons.length >= 3) return get().showToast('Remove a comparison look before adding another.');
+        get().setSelection(selection);
+        if (!sameSelection(get().selection, selection)) return get().showToast('A garment in this look was removed or moved.');
+        await get().renderLook(demo, true);
+      },
+
+      renderLook: async (demo = USE_MOCK, compare = false) => {
         const { consent, selection, items, userPhoto, rendering } = get();
         if (rendering) return;
         if (!demo && !userPhoto) return set({ renderError: 'Add a personal photo to generate a Clothsy try-on.' });
-        if (!demo && !consent) return set({ consentOpen: true });
+        if (!demo && !consent) return set({ consentOpen: true, compareAfterConsent: compare });
         const garments = (['top', 'bottom'] as const).flatMap((slot) => {
           const item = items.find((entry) => entry.id === selection[slot] && entry.slot === slot);
           return item ? [{ id: item.id, imageUrl: item.imageUrl, title: item.name }] : [];
@@ -421,6 +438,11 @@ export const useStore = create<State>()(
           if (controller.signal.aborted) return;
           const result = { ...render, selection: { ...selection }, id: crypto.randomUUID() };
           set({ renderedUrl: result.url, result });
+          if (compare) {
+            if (!demo) set({ comparisons: get().comparisons.filter((look) =>
+              look.url !== SIMULATED || !sameSelection(look.selection, result.selection)) });
+            get().addComparison();
+          }
           garments.forEach((garment) => get().learn(items.find((item) => item.id === garment.id), 2));
           if (render.cached) get().showToast('Reused your session render. No new credits used.');
         } catch (error) {
@@ -441,7 +463,7 @@ export const useStore = create<State>()(
         set({
           photoRevision: get().photoRevision + 1,
           userPhoto: file ? { blob: file, url: URL.createObjectURL(file), addedAt: Date.now() } : null,
-          ...emptyRender, comparisons: [], consent: false, consentOpen: false,
+          ...emptyRender, comparisons: [], consent: false, consentOpen: false, compareAfterConsent: false,
         });
       },
 
