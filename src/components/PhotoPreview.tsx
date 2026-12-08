@@ -121,6 +121,8 @@ interface FigureProps {
 const TORSO =
   'M58 74 Q80 84 102 74 L118 84 L130 120 L116 126 L108 108 L108 166 H52 L52 108 L44 126 L30 120 L42 84 Z';
 const PANTS = 'M53 158 H107 L104 268 H84 L80 188 L76 268 H56 Z';
+const SKIRT = 'M54 158 H106 L122 232 Q80 240 38 232 Z';
+const LEGS = 'M60 228 H75 L76 268 H58 Z M85 228 H100 L102 268 H84 Z';
 
 /** Paper-doll stand-in for the user's photo. Each slot is its own layer. */
 function Figure({ top, bottom, shoes, hat, bag, rendered }: FigureProps) {
@@ -151,9 +153,19 @@ function Figure({ top, bottom, shoes, hat, bag, rendered }: FigureProps) {
       <path d="M44 86 L29 160 L39 163 L54 100 Z" fill="var(--skin)" />
       <path d="M116 86 L131 160 L121 163 L106 100 Z" fill="var(--skin)" />
 
-      {/* pants */}
-      <path className="layer" d={PANTS} fill={bottom?.color ?? 'var(--base-layer)'} />
-      {rendered && <path d={PANTS} fill="url(#shade)" />}
+      {/* pants or skirt */}
+      {bottom && /skirt/i.test(bottom.name) ? (
+        <>
+          <path d={LEGS} fill="var(--skin)" />
+          <path className="layer" d={SKIRT} fill={bottom.color} />
+          {rendered && <path d={SKIRT} fill="url(#shade)" />}
+        </>
+      ) : (
+        <>
+          <path className="layer" d={PANTS} fill={bottom?.color ?? 'var(--base-layer)'} />
+          {rendered && <path d={PANTS} fill="url(#shade)" />}
+        </>
+      )}
 
       {/* shoes */}
       <g className="layer" fill={shoes?.color ?? 'var(--base-layer)'} stroke="rgba(0,0,0,.25)" strokeWidth="1">

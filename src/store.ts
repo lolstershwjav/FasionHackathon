@@ -460,7 +460,16 @@ export const useStore = create<State>()(
     }),
     {
       name: 'fitlocker',
-      version: 1,
+      version: 2,
+      // v2 adds the pleated skirt sample to wardrobes saved before it existed.
+      migrate: (persisted, version) => {
+        const state = persisted as { items?: Item[] };
+        const skirt = SEED_ITEMS.find((item) => item.id === 'b-skirt');
+        if (version < 2 && skirt && Array.isArray(state.items) && !state.items.some((item) => item.id === skirt.id)) {
+          state.items = [...state.items, { ...skirt, imageUrl: undefined }];
+        }
+        return persisted as State;
+      },
       onRehydrateStorage: () => (state) => {
         if (!state) return;
         const items = withStarterPhotos(state.items);

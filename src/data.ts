@@ -16,7 +16,7 @@ export const RARITY_LABEL = ['Everyday', 'Statement', 'Special'] as const;
 export const CATEGORIES: Category[] = ['top', 'bottom', 'hat', 'acc'];
 export const CATEGORY_LABEL: Record<Category, string> = {
   top: 'Shirts',
-  bottom: 'Pants',
+  bottom: 'Pants & skirts',
   hat: 'Head wear',
   acc: 'Accessories',
 };
@@ -63,6 +63,7 @@ const starterPhotos: Record<string, { file: string; name: string; slot: Slot }> 
   't-white': { file: 'white-oxford.jpg', name: 'White oxford', slot: 'top' },
   'b-blue': { file: 'blue-jeans.jpg', name: 'Blue jeans', slot: 'bottom' },
   'b-khaki': { file: 'khaki-chinos.jpg', name: 'Khaki chinos', slot: 'bottom' },
+  'b-skirt': { file: 'pleated-skirt.jpg', name: 'Pleated skirt', slot: 'bottom' },
 };
 
 export function isStarterPiece(item: Item) {
@@ -92,6 +93,7 @@ export const SEED_ITEMS: Item[] = withStarterPhotos([
   own('b-khaki', 'Khaki chinos', 'bottom', '#c2a878', 0, 40, 5, 20),
   own('b-cargo', 'Olive cargos', 'bottom', '#5d6b3c', 1, 52, 1, 95),
   own('b-plaid', 'Plaid trousers', 'bottom', '#7a3b3b', 2, 90, 0, null),
+  own('b-skirt', 'Pleated skirt', 'bottom', '#2b344e', 1, 46, 3, 10, { style: 'classic', season: 'All year', colorName: 'Navy' }),
   // Closet: shoes
   own('s-hightop', 'High-tops', 'shoes', '#2a2a2e', 1, 65, 20, 1),
   own('s-white', 'White sneakers', 'shoes', '#f5f5f2', 0, 70, 15, 3),
