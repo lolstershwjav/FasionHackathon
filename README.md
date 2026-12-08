@@ -12,19 +12,23 @@ cp .env.example .env.local
 npm run server
 ```
 
-In another terminal run `npm run dev`. Without API keys, use the simulated try-on and the existing Stylist quick picks. Build with `npm run build` and open the production build with `npm run preview`. Production previews are offline demos unless `VITE_API_BASE` was set at build time. The Vite development server proxies API calls to port 8787.
+In another terminal run `npm run dev`. Without AI keys, the Stylist uses built-in quick picks; without the Clothsy key, try-on stays simulated. Set `GEMINI_API_KEY` in `.env.local` to enable Gemini tagging and outfit recommendations. Build with `npm run build` and open the production build with `npm run preview`. Production previews are offline demos unless `VITE_API_BASE` was set at build time. The Vite development server proxies API calls to port 8787.
 
 ## GitHub Pages and live try-on
 
 1. In GitHub Settings → Pages, select **GitHub Actions**. The workflow builds Vite and deploys `dist`. Relative paths and hash navigation support the project URL.
 2. Deploy `render.yaml` from a Render account with repository access, or create an equivalent Node web service. Use Node 24, `npm ci --omit=dev`, `npm run server`, and health path `/api/health`. The service reads `PORT` from its host and defaults to 8787 locally.
-3. Set `CLOTHSY_API_KEY` to an active key in the hosting dashboard. Set `ANTHROPIC_API_KEY` if live Stylist and AI garment tags are wanted. Set `ALLOWED_ORIGINS=https://lolstershwjav.github.io` for the project site. Keep credentials on the server.
-4. Set the GitHub Actions repository variable `API_BASE` to the backend HTTPS origin and rerun **Deploy to GitHub Pages**. Confirm `/api/status` reports `tryon: true` and run an authorized adult test photo with a photographed top or bottom.
+3. Set `CLOTHSY_API_KEY` and `GEMINI_API_KEY` in the Render environment. Gemini is the primary provider for AI garment tagging and the Stylist. Optionally set `ANTHROPIC_API_KEY` as a fallback when Gemini is not configured. Set `ALLOWED_ORIGINS=https://lolstershwjav.github.io` for the project site. Keep all credentials on the server.
+4. Set the GitHub Actions repository variable `API_BASE` to the backend HTTPS origin and rerun **Deploy to GitHub Pages**. Confirm `/api/status` reports `tryon: true` and `ai: true` with `aiProvider: Gemini`; test wardrobe scanning, a daily fit, a windy/beach request, and an anchor-piece outfit.
 5. For judging, warm up the service before the demo. Confirm the provider account has credits. Use the simulator for UI rehearsals.
 
 Clothsy takes one garment per job. FitLocker fits a top first, then uses that result as the person image for the bottom. The result shows which garments were processed. The second pass may alter the first garment. Shoes, headwear and bags appear in the 2D outfit preview. Each new stage can consume a provider credit. Session-only image and stage caching can reuse an unchanged top across bottoms. Uploaded files and result URLs expire, and FitLocker clears local photos, comparison looks and cache when replacing or deleting the personal photo.
 
 The backend validates requests and responses, uses bounded timeouts and idempotency keys, and rate-limits paid calls. `CLOTHSY_DAILY_CREDIT_LIMIT` defaults to 24 new stages and `AI_DAILY_REQUEST_LIMIT` to 120 calls per rolling process window. The in-memory limits and polling handles reset on restart. Use one backend instance for this demo setup, and set provider budget limits independently. For a long-running public deployment, use persistent or shared quotas and job bookkeeping.
+
+## Gemini personal stylist
+
+The Stylist uses Gemini 3.8 Flash structured JSON output to recommend outfits from owned wardrobe items, with current temperature, conditions, wind and rain probability. Users can choose an owned anchor item, request an occasion or vibe, receive optional accessory ideas, and reject an item, style, color, clothing type or accessory category. Rejections are saved with the local wardrobe preferences and included in future AI requests. The browser sends wardrobe metadata to the backend, never the Gemini key. Garment photos are sent to the backend for tagging, and an optional inspiration photo is sent only when the user requests look recreation.
 
 ## Wardrobe and privacy
 

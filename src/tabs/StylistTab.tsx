@@ -8,6 +8,9 @@ import { Swatch } from '../components/ItemCard';
 import { CameraIcon, SparkleIcon } from '../components/icons';
 
 const QUICK = [
+  'Daily fit',
+  'Windy day',
+  'Beach day',
   'Date night',
   'Job interview',
   'Something I haven\'t worn in a while',
@@ -30,29 +33,34 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
   const applyLook = useStore((s) => s.applyLook);
   const saveOutfit = useStore((s) => s.saveOutfit);
   const renderLook = useStore((s) => s.renderLook);
+  const avoidRecommendation = useStore((s) => s.avoidRecommendation);
+  const avoidAccessory = useStore((s) => s.avoidAccessory);
   const [prompt, setPrompt] = useState('');
+  const [anchorItemId, setAnchorItemId] = useState('');
   const [inspo, setInspo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const ask = async (text: string) => {
-    if (busy || (!text.trim() && !inspo)) return;
-    const turn: Turn = { prompt: text.trim() || 'Recreate this look with what I own', inspo: inspo ?? undefined };
+    if (busy || (!text.trim() && !inspo && !anchorItemId)) return;
+    const anchorName = items.find((item) => item.id === anchorItemId)?.name;
+    const request = text.trim() || (inspo ? 'Recreate this look with what I own' : 'Build an outfit around ' + (anchorName ?? 'my selected piece'));
+    const turn: Turn = { prompt: request, inspo: inspo ?? undefined };
     setTurns((t) => [turn, ...t]);
     setPrompt('');
     setInspo(null);
     setBusy(true);
-    const budget = Number(/\$\s?(\d+)/.exec(text)?.[1]) || undefined;
+    const budget = Number(/\$\s?(\d+)/.exec(request)?.[1]) || undefined;
     let look: StylistLook;
     try {
       look = status.ai
-        ? await aiStyle({ prompt: text, image: turn.inspo, items, weather, preferences: prefs, budget })
-        : ruleStylist(text, items, weather, prefs);
+        ? await aiStyle({ prompt: request, image: turn.inspo, items, weather, preferences: prefs, budget, anchorItemId: anchorItemId || undefined })
+        : ruleStylist(request, items, weather, prefs, anchorItemId || undefined);
       applyLook(look);
     } catch (e) {
       // AI hiccup: answer with the built-in stylist instead of failing.
-      look = ruleStylist(text, items, weather, prefs);
+      look = ruleStylist(text, items, weather, prefs, anchorItemId || undefined);
       applyLook(look);
       turn.error = `AI stylist unavailable (${(e as Error).message}), used quick picks instead.`;
     }
@@ -66,13 +74,21 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
     <div className="view slide-from-right stylist">
       <div className="row-between">
         <h2 className="view-title">Your stylist</h2>
-        <span className={`badge ${status.ai ? 'on' : ''}`} title={status.ai ? 'Claude is styling you' : 'Set ANTHROPIC_API_KEY for the AI stylist'}>
-          {status.ai ? 'AI' : 'Quick picks'}
+        <span className={`badge ${status.ai ? 'on' : ''}`} title={status.ai ? `${status.aiProvider ?? 'AI'} is styling you` : 'Add GEMINI_API_KEY to the backend environment for Gemini styling'}>
+          {status.ai ? `${status.aiProvider ?? 'AI'} Stylist` : 'Quick picks'}
         </span>
       </div>
       <p className="hint">
         Ask for an occasion, a vibe or a budget, or drop in an inspiration photo. Looks are built from your closet first.
       </p>
+      <label className="anchor-field">
+        <span className="eyebrow">Build around a piece you own</span>
+        <select className="text-input" value={anchorItemId} onChange={(e) => setAnchorItemId(e.target.value)}>
+          <option value="">No specific piece — style my wardrobe</option>
+          {items.filter((item) => item.owned).map((item) => <option key={item.id} value={item.id}>{item.name} · {item.slot}</option>)}
+        </select>
+      </label>
+      <p className="weather-summary">Today: {weather.tempF}°F · {weather.note}{weather.windMph !== undefined ? ` · wind ${weather.windMph} mph` : ''}{weather.precipitationChance !== undefined ? ` · ${weather.precipitationChance}% rain chance` : ''}</p>
 
       <form
         className="ask-box"
@@ -90,7 +106,7 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
           placeholder={inspo ? 'Recreate this with what I own…' : 'Style me for…'}
           aria-label="Ask the stylist"
         />
-        <button className="btn primary" disabled={busy || (!prompt.trim() && !inspo)}>
+        <button className="btn primary" disabled={busy || (!prompt.trim() && !inspo && !anchorItemId)}>
           <SparkleIcon size={18} /> {busy ? 'Styling…' : 'Style me'}
         </button>
         <input
@@ -131,11 +147,29 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
                   .map((slot) => byId(t.look!.selection[slot]))
                   .filter((i): i is Item => !!i)
                   .map((i) => (
-                    <span key={i.id} className="look-item">
-                      <Swatch item={i} size="sm" />
-                      <span>{i.name}</span>
-                      {!i.owned && <span className="goes-tag">${i.price}</span>}
-                    </span>
+                    <div key={i.id} className="look-item-wrap">
+                      <span className="look-item">
+                        <Swatch item={i} size="sm" />
+                        <span>{i.name}</span>
+                        {!i.owned && <span className="goes-tag">${i.price}</span>}
+                      </span>
+                      <select
+                        className="feedback-select"
+                        aria-label={`Feedback for ${i.name}`}
+                        defaultValue=""
+                        onChange={(e) => {
+                          const value = e.currentTarget.value as 'item' | 'style' | 'color' | 'type';
+                          if (value) avoidRecommendation(i, value);
+                          e.currentTarget.value = '';
+                        }}
+                      >
+                        <option value="" disabled>Not for me…</option>
+                        <option value="item">Avoid this item</option>
+                        <option value="style">Avoid this style</option>
+                        <option value="color">Avoid this color</option>
+                        <option value="type">Avoid this clothing type</option>
+                      </select>
+                    </div>
                   ))}
               </div>
               {t.look.inspirationPieces.length > 0 && (
@@ -175,6 +209,24 @@ export function StylistTab({ onGoShop }: { onGoShop: () => void }) {
                   <button className="link" onClick={onGoShop}>
                     See more in Shop
                   </button>
+                </div>
+              )}
+              {t.look.accessories.length > 0 && (
+                <div className="accessory-picks">
+                  <span className="eyebrow">Finish the look · accessories</span>
+                  {t.look.accessories.map((a, k) => {
+                    const ownedAccessory = byId(a.itemId);
+                    return (
+                      <div key={k} className="accessory-row">
+                        {ownedAccessory && <Swatch item={ownedAccessory} size="sm" />}
+                        <div className="accessory-copy">
+                          <strong>{a.name}</strong> <span className="hint">· {a.category}</span>
+                          <p className="hint">{a.reason}</p>
+                        </div>
+                        <button className="link" onClick={() => avoidAccessory(a.category)}>Avoid this type</button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
               <div className="look-actions">

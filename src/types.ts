@@ -48,6 +48,8 @@ export interface Weather {
   tempF: number;
   note: string;
   condition: 'rain' | 'sun' | 'cloud' | 'snow';
+  windMph?: number;
+  precipitationChance?: number;
 }
 
 export interface Destination {
@@ -63,6 +65,7 @@ export interface Preferences {
   stores: Record<string, number>;
   colors: Record<string, number>;
   prices: number[]; // prices of shop items the user showed interest in (last 20)
+  avoid?: string[]; // rejected item/style/color/type/accessory tokens
 }
 
 export interface StylistLook {
@@ -71,5 +74,6 @@ export interface StylistLook {
   selection: Selection;
   shopPicks: { id: string; reason: string }[];
   inspirationPieces: { description: string; matchedId: string | null }[];
+  accessories: { name: string; category: string; reason: string; itemId: string | null }[];
   source: 'ai' | 'rules';
 }

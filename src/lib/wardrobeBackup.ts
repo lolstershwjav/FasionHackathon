@@ -24,7 +24,7 @@ export const wardrobeSchema = z.object({
   wearHistory: z.array(z.object({
     id, at: date, pieces: z.array(z.object({ id, name: word, previous: date.optional() })).max(5),
   })),
-  prefs: z.object({ colors: counts, stores: counts, styles: counts, prices: z.array(z.number().nonnegative()).max(20) }),
+  prefs: z.object({ colors: counts, stores: counts, styles: counts, prices: z.array(z.number().nonnegative()).max(20), avoid: z.array(z.string()).max(300).default([]) }),
 }).refine((data) => new Set(data.items.map((entry) => entry.id)).size === data.items.length
   && new Set(data.outfits.map((entry) => entry.id)).size === data.outfits.length, 'Duplicate identifiers');
 

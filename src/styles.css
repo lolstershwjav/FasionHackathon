@@ -495,3 +495,15 @@ dialog::backdrop { background: rgba(10, 5, 30, 0.65); }
 .starter-wardrobe header { display: grid; gap: 0.3rem; }
 .starter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.65rem; }
 .starter-grid .swatch.photo { aspect-ratio: 1; height: auto; }
+
+
+/* ---------- Gemini personal stylist additions ---------- */
+.anchor-field { display: grid; gap: 6px; }
+.weather-summary { margin: 0; padding: 9px 12px; border-radius: 12px; background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 700; }
+.look-item-wrap { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.feedback-select { max-width: 150px; min-height: 28px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--muted); padding: 3px 6px; font-size: 11px; }
+.accessory-picks { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px; background: var(--surface-2); }
+.accessory-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.accessory-copy { flex: 1; min-width: 0; }
+.accessory-copy p { margin: 3px 0 0; }
+.accessory-row .link { flex: none; font-size: 11px; }

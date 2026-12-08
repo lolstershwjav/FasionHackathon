@@ -67,6 +67,8 @@ interface State {
   removeItem: (id: string) => void;
   addFromLink: (url: string, slot: Slot, name: string, price?: number) => void;
   learn: (item: Item | null | undefined, weight?: number) => void;
+  avoidRecommendation: (item: Item, dimension: 'item' | 'style' | 'color' | 'type') => void;
+  avoidAccessory: (category: string) => void;
   openConsent: () => void;
   closeConsent: () => void;
   acceptConsent: () => void;
@@ -117,7 +119,7 @@ export const useStore = create<State>()(
       items: SEED_ITEMS,
       outfits: SEED_OUTFITS,
       scannedCount: 4,
-      prefs: { styles: {}, stores: {}, colors: {}, prices: [] },
+      prefs: { styles: {}, stores: {}, colors: {}, prices: [], avoid: [] },
       wearHistory: [],
 
       selection: DEFAULT_SELECTION,
@@ -346,8 +348,29 @@ export const useStore = create<State>()(
             stores: bump(p.stores, item.store, weight),
             colors: bump(p.colors, item.colorName ?? colorName(item.color), weight),
             prices: !item.owned && item.price ? [...p.prices, item.price].slice(-20) : p.prices,
+            avoid: p.avoid ?? [],
           },
         });
+      },
+
+      avoidRecommendation: (item, dimension) => {
+        const value = dimension === 'item' ? 'item:' + item.id
+          : dimension === 'style' ? (item.style && item.style !== 'any' ? 'style:' + item.style.toLowerCase() : null)
+          : dimension === 'color' ? 'color:' + String(item.colorName ?? item.color).toLowerCase()
+          : 'type:' + item.slot;
+        if (!value) return get().showToast('This item has no saved style tag to avoid yet.');
+        const avoid = Array.from(new Set([...(get().prefs.avoid ?? []), value]));
+        set({ prefs: { ...get().prefs, avoid } });
+        const labels = { item: 'this item', style: 'this style', color: 'this color', type: 'this clothing type' };
+        get().showToast('I’ll avoid recommending ' + labels[dimension] + '.');
+      },
+
+      avoidAccessory: (category) => {
+        const token = 'accessory:' + category.trim().toLowerCase();
+        if (!category.trim()) return;
+        const avoid = Array.from(new Set([...(get().prefs.avoid ?? []), token]));
+        set({ prefs: { ...get().prefs, avoid } });
+        get().showToast('I’ll avoid ' + category + ' recommendations.');
       },
 
       openConsent: () => set({ consentOpen: true }),

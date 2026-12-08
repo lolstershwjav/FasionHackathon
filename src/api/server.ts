@@ -6,16 +6,17 @@ export interface ServerStatus {
   online: boolean;
   sync?: boolean;
   tryon: boolean; // CLOTHSY_API_KEY configured
-  ai: boolean; // ANTHROPIC_API_KEY configured
+  ai: boolean; // Gemini or Claude key configured
+  aiProvider?: string | null;
 }
 
 export async function fetchStatus(): Promise<ServerStatus> {
-  if (!HAS_API) return { online: false, tryon: false, ai: false };
+  if (!HAS_API) return { online: false, tryon: false, ai: false, aiProvider: null };
   try {
     const r = await fetch(apiUrl('/api/status'), { signal: AbortSignal.timeout(6500) });
     if (!r.ok) throw new Error();
     const j = await r.json();
-    return { online: true, tryon: !!j.tryon, ai: !!j.ai, sync: j.sync === true };
+    return { online: true, tryon: !!j.tryon, ai: !!j.ai, aiProvider: j.aiProvider ?? null, sync: j.sync === true };
   } catch {
     return { online: false, tryon: false, ai: false };
   }
@@ -56,6 +57,7 @@ export async function aiStyle(args: {
   weather: Weather;
   preferences: Preferences;
   budget?: number;
+  anchorItemId?: string;
 }): Promise<StylistLook> {
   const out = await post<Omit<StylistLook, 'source'> & { selection: Selection }>('/api/ai/style', {
     prompt: args.prompt,
@@ -65,6 +67,7 @@ export async function aiStyle(args: {
     weather: args.weather,
     preferences: args.preferences,
     budget: args.budget,
+    anchorItemId: args.anchorItemId,
   });
   return { ...out, source: 'ai' };
 }
